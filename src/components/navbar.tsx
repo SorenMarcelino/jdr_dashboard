@@ -17,8 +17,14 @@ export type NavbarGame = {
     characterSheet: string;
 };
 
+// "unknown" : la vérification a échoué pour une autre raison qu'un 401
+// (429, 5xx, réseau). On n'affiche alors pas « Connexion », qui ferait croire
+// à une déconnexion alors que la session est intacte.
+type AuthState = "pending" | "authenticated" | "anonymous" | "unknown";
+
 export function Navbar({ game }: { game?: NavbarGame }) {
     const [username, setUsername] = useState("");
+    const [authState, setAuthState] = useState<AuthState>("pending");
     const t = useTranslations("navbar");
 
     useEffect(() => {
@@ -31,9 +37,17 @@ export function Navbar({ game }: { game?: NavbarGame }) {
                 );
                 if (data.status) {
                     setUsername(data.user.username);
+                    setAuthState("authenticated");
+                } else {
+                    setAuthState("anonymous");
                 }
             } catch (error) {
-                console.error(error);
+                if (axios.isAxiosError(error) && error.response?.status === 401) {
+                    setAuthState("anonymous");
+                } else {
+                    console.error(error);
+                    setAuthState("unknown");
+                }
             }
         };
         fetchUser();
@@ -71,14 +85,15 @@ export function Navbar({ game }: { game?: NavbarGame }) {
 
             {/* Boutons à droite */}
             <div className="flex items-center gap-3">
-                {username ? (
+                {authState === "authenticated" && (
                     <>
                         <span className="text-sm text-muted-foreground">{t("greeting", { username })}</span>
                         <Button size="sm" onClick={handleLogout}>
                             {t("logout")}
                         </Button>
                     </>
-                ) : (
+                )}
+                {authState === "anonymous" && (
                     <Button asChild size="sm">
                         <Link href="/login">{t("login")}</Link>
                     </Button>

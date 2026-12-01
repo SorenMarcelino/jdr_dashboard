@@ -18,6 +18,7 @@ import { seedMagnusArchives } from "./seeds/magnusArchivesSeed.mjs";
 import { seedCallOfCthulhu } from "./seeds/callOfCthulhuSeed.mjs";
 import { seedHydre } from "./seeds/hydreSeed.mjs";
 import { setupSocketHandlers } from "./socket/socketHandler.mjs";
+import { rateLimitIdentity } from "./utils/rateLimitKey.mjs";
 
 const app = express();
 const server = http.createServer(app);
@@ -59,14 +60,28 @@ app.use(
     })
 );
 
+// cookie-parser doit passer avant les limiters : la clé du limiter global
+// dépend du cookie accessToken.
+app.use(cookieParser());
+
 // Rate limiting pour prévenir les attaques par brute force.
 // Les routes d'auth ont leur limiter dédié (authLimiter/refreshLimiter) et
 // sont exclues du compteur global : sinon une rafale de refresh ratés (après
 // logout/expiration) épuisait le quota IP et bloquait /auth/login en 429.
+//
+// Quota compté par utilisateur authentifié (voir utils/rateLimitKey.mjs).
+// L'ancien plafond de 100 req / 15 min par IP était atteint en session de jeu
+// (chargement de page, autosave du MJ, plusieurs joueurs sur le même wifi) :
+// les 429 vidaient les pages et faisaient croire à une déconnexion.
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: isProd ? 100 : 500,
-    message: 'Too many requests from this IP, please try again later.',
+    keyGenerator: (req) => rateLimitIdentity(req).key,
+    limit: (req) => {
+        const isUser = rateLimitIdentity(req).kind === 'user';
+        if (isProd) return isUser ? 1000 : 300;
+        return isUser ? 5000 : 2000;
+    },
+    message: 'Too many requests, please try again later.',
     skip: (req) =>
         req.path === '/auth/login' ||
         req.path === '/auth/signup' ||
@@ -96,7 +111,6 @@ app.use(limiter);
 
 // Middlewares
 app.use(express.json({ limit: '10mb' })); // Limite la taille des requêtes
-app.use(cookieParser());
 
 // Logging HTTP (désactivé en environnement de test)
 if (NODE_ENV !== 'test') {

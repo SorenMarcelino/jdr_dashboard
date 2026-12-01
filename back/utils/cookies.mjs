@@ -21,10 +21,19 @@ export const accessTokenCookieOptions = () => ({
     maxAge: ACCESS_TOKEN_MAX_AGE,
 });
 
+// Le refresh token n'est envoyé qu'aux routes /auth/* : /auth/refresh pour la
+// rotation, mais aussi /auth/logout (révocation en DB) et /auth/verify (état
+// de session même quand l'access token a expiré).
+const REFRESH_TOKEN_PATH = '/auth';
+// Ancien path : un cookie posé avant le changement doit être effacé, sinon le
+// navigateur enverrait les deux cookies à /auth/refresh — l'ancien en premier
+// (path plus spécifique) — et le refresh échouerait.
+const LEGACY_REFRESH_TOKEN_PATH = '/auth/refresh';
+
 export const refreshTokenCookieOptions = () => ({
     ...baseOptions(),
     maxAge: REFRESH_TOKEN_MAX_AGE,
-    path: '/auth/refresh',
+    path: REFRESH_TOKEN_PATH,
 });
 
 // Options de suppression : mêmes attributs que la pose (hors maxAge) pour que
@@ -33,5 +42,10 @@ export const clearAccessTokenCookieOptions = () => baseOptions();
 
 export const clearRefreshTokenCookieOptions = () => ({
     ...baseOptions(),
-    path: '/auth/refresh',
+    path: REFRESH_TOKEN_PATH,
+});
+
+export const clearLegacyRefreshTokenCookieOptions = () => ({
+    ...baseOptions(),
+    path: LEGACY_REFRESH_TOKEN_PATH,
 });

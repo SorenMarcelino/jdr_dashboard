@@ -12,6 +12,11 @@
             "blue": "Bleu",
             "purple": "Violet",
             "pink": "Rose"
+        },
+        "errors": {
+            "rateLimited": "Trop de requêtes. Patientez quelques minutes puis réessayez.",
+            "loadFailed": "Impossible de charger les données.",
+            "retry": "Réessayer"
         }
     },
     "navbar": {

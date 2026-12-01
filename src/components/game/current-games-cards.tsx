@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import axios, { AxiosError } from "axios";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getGameTheme } from "@/config/gameThemes";
-import { API_URL } from "@/lib/api";
+import { API_URL, toLoadError, type LoadError } from "@/lib/api";
 
 type Game = {
     _id: string;
@@ -22,8 +23,11 @@ type Game = {
 export function CurrentGamesCards() {
     const [games, setGames] = useState<Game[]>([]);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState<LoadError | null>(null);
+    const [attempt, setAttempt] = useState(0);
     const router = useRouter();
     const t = useTranslations("game.list");
+    const tErrors = useTranslations("common.errors");
 
     useEffect(() => {
         const fetchGames = async () => {
@@ -39,16 +43,34 @@ export function CurrentGamesCards() {
                     router.push("/login");
                 } else {
                     console.error("Erreur lors du chargement des parties:", error);
+                    setLoadError(toLoadError(error));
                 }
             } finally {
                 setLoading(false);
             }
         };
         fetchGames();
-    }, [router]);
+    }, [router, attempt]);
+
+    const retry = () => {
+        setLoadError(null);
+        setLoading(true);
+        setAttempt((a) => a + 1);
+    };
 
     if (loading) {
         return <p className="text-muted-foreground text-sm">{t("loading")}</p>;
+    }
+
+    if (loadError) {
+        return (
+            <div className="flex items-center gap-3">
+                <p className="text-sm text-destructive">{tErrors(loadError)}</p>
+                <Button size="sm" variant="outline" onClick={retry}>
+                    {tErrors("retry")}
+                </Button>
+            </div>
+        );
     }
 
     if (games.length === 0) {

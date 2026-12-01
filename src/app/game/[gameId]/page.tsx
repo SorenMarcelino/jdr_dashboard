@@ -22,7 +22,8 @@ import { PlayerSelector } from "@/components/game/player-selector";
 import { GameSkinProvider } from "@/themes/game-skin-context";
 import { getGameSkin } from "@/themes/registry";
 import { cn } from "@/lib/utils";
-import { API_URL } from "@/lib/api";
+import { API_URL, toLoadError, type LoadError } from "@/lib/api";
+import { Button } from "@/components/ui/button";
 
 const DiceScene = dynamic(() => import("@/components/dice/DiceScene").then((m) => m.DiceScene), { ssr: false });
 
@@ -50,7 +51,10 @@ export default function GamePage({ params }: { params: Promise<{ gameId: string 
     const [currentUser, setCurrentUser] = useState<User | null>(null);
     const [selectedPlayer, setSelectedPlayer] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState<LoadError | null>(null);
+    const [attempt, setAttempt] = useState(0);
     const t = useTranslations("game.session");
+    const tErrors = useTranslations("common.errors");
     const tb = useTranslations("breadcrumb");
 
     useEffect(() => {
@@ -69,17 +73,27 @@ export default function GamePage({ params }: { params: Promise<{ gameId: string 
                     if (found?.players?.length > 0) setSelectedPlayer(found.players[0]);
                 }
             } catch (err) {
-                if (axios.isAxiosError(err) && err.response?.status === 401) {
+                const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+                if (status === 401) {
                     router.push("/login");
-                } else {
+                } else if (status !== 403 && status !== 404) {
+                    // 403/404 → « Partie introuvable ». Le reste (429, 5xx,
+                    // réseau) est une erreur temporaire, pas une partie absente.
                     console.error("Erreur chargement partie:", err);
+                    setLoadError(toLoadError(err));
                 }
             } finally {
                 setLoading(false);
             }
         };
         load();
-    }, [gameId, router]);
+    }, [gameId, router, attempt]);
+
+    const retry = () => {
+        setLoadError(null);
+        setLoading(true);
+        setAttempt((a) => a + 1);
+    };
 
     // Thème visuel propre au système de jeu (posé sur <html> le temps de la partie)
     useGameTheme(getGameTheme(game?.characterSheet));
@@ -97,6 +111,21 @@ export default function GamePage({ params }: { params: Promise<{ gameId: string 
                 <Breadcrumb items={[myGamesCrumb, {}]} />
                 <main className="min-h-svh bg-muted flex items-center justify-center">
                     <p className="text-muted-foreground">{t("loading")}</p>
+                </main>
+            </>
+        );
+    }
+
+    if (loadError) {
+        return (
+            <>
+                <Navbar />
+                <Breadcrumb items={[myGamesCrumb]} />
+                <main className="min-h-svh bg-muted flex flex-col items-center justify-center gap-3">
+                    <p className="text-destructive">{tErrors(loadError)}</p>
+                    <Button size="sm" variant="outline" onClick={retry}>
+                        {tErrors("retry")}
+                    </Button>
                 </main>
             </>
         );

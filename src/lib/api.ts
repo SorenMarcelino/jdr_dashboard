@@ -14,6 +14,13 @@ export const SOCKET_URL =
 // Toutes les requêtes envoient les cookies httpOnly d'auth.
 axios.defaults.withCredentials = true;
 
+// Erreur de chargement à afficher à l'utilisateur. Un 429 ou un 5xx ne doit
+// jamais être rendu comme « liste vide » ou « non connecté ».
+export type LoadError = "rateLimited" | "loadFailed";
+
+export const toLoadError = (err: unknown): LoadError =>
+    axios.isAxiosError(err) && err.response?.status === 429 ? "rateLimited" : "loadFailed";
+
 // ─────────────────────────────────────────────────────────────────────────
 // Intercepteur de rafraîchissement de token.
 // Sur une réponse 401, on tente un /auth/refresh (une seule fois, mutualisé

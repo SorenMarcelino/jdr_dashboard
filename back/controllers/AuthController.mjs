@@ -7,10 +7,19 @@ import {
     refreshTokenCookieOptions,
     clearAccessTokenCookieOptions,
     clearRefreshTokenCookieOptions,
+    clearLegacyRefreshTokenCookieOptions,
 } from "../utils/cookies.mjs";
 
 // Les champs (email, username, password) sont validés en amont par Zod
 // (signupSchema / loginSchema) via le middleware `validate`.
+
+// Pose les cookies de session et efface l'éventuel refresh cookie posé sous
+// l'ancien path (/auth/refresh).
+const setAuthCookies = (res, accessToken, refreshToken) => {
+    res.clearCookie("refreshToken", clearLegacyRefreshTokenCookieOptions());
+    res.cookie("accessToken", accessToken, accessTokenCookieOptions());
+    res.cookie("refreshToken", refreshToken, refreshTokenCookieOptions());
+};
 
 export const Signup = asyncHandler(async (req, res) => {
     const { email, password, username } = req.body;
@@ -24,9 +33,7 @@ export const Signup = asyncHandler(async (req, res) => {
     user.refreshToken = hashToken(refreshToken);
     await user.save({ validateBeforeSave: false });
 
-    // Pose des cookies sécurisés
-    res.cookie("accessToken", accessToken, accessTokenCookieOptions());
-    res.cookie("refreshToken", refreshToken, refreshTokenCookieOptions());
+    setAuthCookies(res, accessToken, refreshToken);
 
     res.status(201).json({
         message: "User signed in successfully",
@@ -52,9 +59,7 @@ export const Login = asyncHandler(async (req, res) => {
     user.refreshToken = hashToken(refreshToken);
     await user.save({ validateBeforeSave: false });
 
-    // Pose des cookies sécurisés
-    res.cookie("accessToken", accessToken, accessTokenCookieOptions());
-    res.cookie("refreshToken", refreshToken, refreshTokenCookieOptions());
+    setAuthCookies(res, accessToken, refreshToken);
 
     res.status(200).json({
         message: "Successfully logged in",
@@ -93,25 +98,34 @@ export const RefreshToken = asyncHandler(async (req, res) => {
     user.refreshToken = hashToken(newRefreshToken);
     await user.save({ validateBeforeSave: false });
 
-    res.cookie("accessToken", newAccessToken, accessTokenCookieOptions());
-    res.cookie('refreshToken', newRefreshToken, refreshTokenCookieOptions());
+    setAuthCookies(res, newAccessToken, newRefreshToken);
 
     res.status(200).json({ message: "Token refreshed successfully", success: true });
 });
 
 export const Logout = asyncHandler(async (req, res) => {
-    // Révoque le refresh token en DB
+    // Révoque le refresh token en DB. Un token expiré ou invalide n'a rien à
+    // révoquer : on ne doit pas pour autant faire échouer la déconnexion.
     const { refreshToken } = req.cookies;
     if (refreshToken) {
-        const decoded = verifyRefreshToken(refreshToken);
+        let decoded = null;
+        try {
+            decoded = verifyRefreshToken(refreshToken);
+        } catch {
+            // REFRESH_TOKEN_EXPIRED
+        }
         if (decoded) {
-            await User.findByIdAndUpdate(decoded.id, { refreshToken: null });
+            await User.updateOne(
+                { _id: decoded.id, refreshToken: hashToken(refreshToken) },
+                { refreshToken: null }
+            );
         }
     }
 
     // Supprime les cookies
     res.clearCookie('accessToken', clearAccessTokenCookieOptions());
     res.clearCookie('refreshToken', clearRefreshTokenCookieOptions());
+    res.clearCookie('refreshToken', clearLegacyRefreshTokenCookieOptions());
 
     res.status(200).json({ message: "Logged out successfully", success: true });
 });

@@ -1,28 +1,48 @@
 import { User } from '../models/UserModel.mjs';
-import { verifyAccessToken } from "../utils/SecretToken.mjs";
+import { verifyAccessToken, verifyRefreshToken, hashToken } from "../utils/SecretToken.mjs";
 import logger from "../utils/logger.mjs";
 
+async function userFromAccessToken(token) {
+    if (!token) return null;
+    let decoded;
+    try {
+        decoded = verifyAccessToken(token);
+    } catch {
+        return null; // TOKEN_EXPIRED
+    }
+    if (!decoded) return null;
+    return User.findById(decoded.id).select('-password -refreshToken');
+}
+
+// Session encore valide côté refresh token (signature, expiration, et
+// correspondance avec le hash stocké en DB, donc non révoqué). Lecture seule :
+// pas de rotation ici, pour ne pas entrer en concurrence avec le /auth/refresh
+// que l'intercepteur axios lance au même moment.
+async function userFromRefreshToken(token) {
+    if (!token) return null;
+    let decoded;
+    try {
+        decoded = verifyRefreshToken(token);
+    } catch {
+        return null; // REFRESH_TOKEN_EXPIRED
+    }
+    if (!decoded) return null;
+    const user = await User.findById(decoded.id).select('-password');
+    if (!user || user.refreshToken !== hashToken(token)) return null;
+    return user;
+}
+
+// État de session pour l'UI (navbar, page d'accueil). Après 30 min sans
+// requête, le cookie accessToken a disparu alors que la session (refresh
+// token, 14 j) est intacte : on la considère donc toujours connectée. Le
+// prochain appel API rafraîchira l'access token via l'intercepteur.
 export const userVerification = async (req, res) => {
     try {
-        const token = req.cookies.accessToken;
-        if (!token) {
-            return res.status(401).json({ status: false, message: 'No token provided' });
-        }
-
-        let decoded;
-        try {
-            decoded = verifyAccessToken(token);
-        } catch (err) {
-            // Token expiré (code TOKEN_EXPIRED levé par verifyAccessToken)
-            return res.status(401).json({ status: false, message: 'Invalid or expired token' });
-        }
-        if (!decoded) {
-            return res.status(401).json({ status: false, message: 'Invalid or expired token' });
-        }
-
-        const user = await User.findById(decoded.id).select('-password -refreshToken');
+        const user =
+            (await userFromAccessToken(req.cookies.accessToken)) ??
+            (await userFromRefreshToken(req.cookies.refreshToken));
         if (!user) {
-            return res.status(401).json({ status: false, message: 'User not found' });
+            return res.status(401).json({ status: false, message: 'Not authenticated' });
         }
 
         return res.json({
