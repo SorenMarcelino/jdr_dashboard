@@ -2,12 +2,9 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
-import { TextStyle } from "@tiptap/extension-text-style";
-import Color from "@tiptap/extension-color";
 import axios from "axios";
-import { ScenarioHighlight } from "./extensions/ScenarioHighlight";
+import { richTextExtensions } from "@/components/editor/rich-text-extensions";
 import { useTranslations, useFormatter } from "next-intl";
 import { useScenario } from "@/contexts/ScenarioContext";
 import { ScenarioToolbar } from "./ScenarioToolbar";
@@ -19,7 +16,6 @@ import { NpcReferenceMark } from "./extensions/NpcReferenceMark";
 import { AnnotationMark } from "./extensions/AnnotationMark";
 import { KnowledgeReferenceMark } from "./extensions/KnowledgeReferenceMark";
 import { KnowledgeSelector } from "./KnowledgeSelector";
-import { IndentExtension } from "./extensions/IndentExtension";
 import { GmOnlyBlock } from "./extensions/GmOnlyBlock";
 import { HeadingId } from "./extensions/HeadingId";
 import { PageOutline } from "./PageOutline";
@@ -50,11 +46,7 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
     const editor = useEditor({
         immediatelyRender: false,
         extensions: [
-            StarterKit,
-            TextStyle,
-            Color,
-            ScenarioHighlight,
-            IndentExtension,
+            ...richTextExtensions,
             GmOnlyBlock,
             HeadingId,
             Placeholder.configure({ placeholder: t("placeholder") }),

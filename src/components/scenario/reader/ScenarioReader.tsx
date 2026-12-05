@@ -2,18 +2,14 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import { TextStyle } from "@tiptap/extension-text-style";
-import Color from "@tiptap/extension-color";
 import axios from "axios";
-import { ScenarioHighlight } from "../editor/extensions/ScenarioHighlight";
+import { richTextExtensions } from "@/components/editor/rich-text-extensions";
 import { useTranslations } from "next-intl";
 import { useScenario } from "@/contexts/ScenarioContext";
 import { ScenarioPageLinkMark } from "../editor/extensions/ScenarioPageLinkMark";
 import { NpcReferenceMark } from "../editor/extensions/NpcReferenceMark";
 import { AnnotationMark } from "../editor/extensions/AnnotationMark";
 import { KnowledgeReferenceMark } from "../editor/extensions/KnowledgeReferenceMark";
-import { IndentExtension } from "../editor/extensions/IndentExtension";
 import { GmOnlyBlock } from "../editor/extensions/GmOnlyBlock";
 import { HeadingId } from "../editor/extensions/HeadingId";
 import { PageOutline } from "../editor/PageOutline";
@@ -56,7 +52,7 @@ export function ScenarioReader({ gameId, scenarioId }: Props) {
 
     const editor = useEditor({
         immediatelyRender: false,
-        extensions: [StarterKit, TextStyle, Color, ScenarioHighlight, IndentExtension, GmOnlyBlock, HeadingId, ScenarioPageLinkMark, NpcReferenceMark, AnnotationMark, KnowledgeReferenceMark],
+        extensions: [...richTextExtensions, GmOnlyBlock, HeadingId, ScenarioPageLinkMark, NpcReferenceMark, AnnotationMark, KnowledgeReferenceMark],
         editable: false,
         editorProps: {
             attributes: {

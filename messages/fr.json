@@ -188,6 +188,25 @@
         "confirm": "Supprimer",
         "cancel": "Annuler"
     },
+    "richText": {
+        "toolbar": {
+            "bold": "Gras",
+            "italic": "Italique",
+            "heading1": "Titre 1",
+            "heading2": "Titre 2",
+            "heading3": "Titre 3",
+            "textColor": "Couleur du texte",
+            "highlight": "Surligner",
+            "increaseIndent": "Augmenter le retrait (Tab)",
+            "decreaseIndent": "Diminuer le retrait (Shift+Tab)",
+            "bulletList": "Liste",
+            "orderedList": "Liste numérotée",
+            "quote": "Citation",
+            "divider": "Séparateur",
+            "undo": "Annuler",
+            "redo": "Rétablir"
+        }
+    },
     "scenario": {
         "workspace": {
             "hideSidebar": "Masquer la sidebar",
@@ -239,27 +258,12 @@
             "selectPage": "Sélectionnez une page dans la barre latérale"
         },
         "toolbar": {
-            "bold": "Gras",
-            "italic": "Italique",
-            "heading1": "Titre 1",
-            "heading2": "Titre 2",
-            "heading3": "Titre 3",
-            "textColor": "Couleur du texte",
-            "highlight": "Surligner",
-            "increaseIndent": "Augmenter le retrait (Tab)",
-            "decreaseIndent": "Diminuer le retrait (Shift+Tab)",
-            "bulletList": "Liste",
-            "orderedList": "Liste numérotée",
-            "quote": "Citation",
-            "divider": "Séparateur",
             "gmOnlyBlock": "Bloc MJ uniquement",
             "pageLink": "Lier à une page",
             "npcLink": "Lier un PNJ",
             "annotation": "Ajouter une note",
             "linkRule": "Lier une règle",
-            "linkLore": "Lier un point de lore",
-            "undo": "Annuler",
-            "redo": "Rétablir"
+            "linkLore": "Lier un point de lore"
         },
         "outline": {
             "title": "Sommaire",

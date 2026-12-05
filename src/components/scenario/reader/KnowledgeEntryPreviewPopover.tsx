@@ -4,10 +4,8 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { X } from "lucide-react";
 import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import { TextStyle } from "@tiptap/extension-text-style";
-import Color from "@tiptap/extension-color";
 import { useTranslations } from "next-intl";
+import { richTextExtensions } from "@/components/editor/rich-text-extensions";
 import { API_URL } from "@/lib/api";
 
 const API = API_URL;
@@ -27,7 +25,7 @@ export function KnowledgeEntryPreviewPopover({ gameId, entryId, title, onClose }
 
     const editor = useEditor({
         immediatelyRender: false,
-        extensions: [StarterKit, TextStyle, Color],
+        extensions: richTextExtensions,
         editable: false,
         editorProps: {
             attributes: { class: "prose prose-sm dark:prose-invert max-w-none" },

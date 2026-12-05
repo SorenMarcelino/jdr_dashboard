@@ -3,15 +3,14 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
-import { TextStyle } from "@tiptap/extension-text-style";
-import Color from "@tiptap/extension-color";
 import axios from "axios";
 import { useTranslations, useFormatter } from "next-intl";
 import { useKnowledge } from "@/contexts/KnowledgeContext";
 import { Switch } from "@/components/ui/switch";
 import { CategoryField } from "../CategoryField";
+import { RichTextToolbar } from "@/components/editor/rich-text-toolbar";
+import { richTextExtensions } from "@/components/editor/rich-text-extensions";
 import { API_URL } from "@/lib/api";
 
 const API = API_URL;
@@ -35,9 +34,7 @@ export function KnowledgeEditor({ gameId }: Props) {
     const editor = useEditor({
         immediatelyRender: false,
         extensions: [
-            StarterKit,
-            TextStyle,
-            Color,
+            ...richTextExtensions,
             Placeholder.configure({ placeholder: t("contentPlaceholder") }),
         ],
         editorProps: {
@@ -170,6 +167,8 @@ export function KnowledgeEditor({ gameId }: Props) {
                     <Switch checked={visibleToPlayers} onCheckedChange={handleVisibilityChange} />
                 </div>
             </div>
+
+            <RichTextToolbar editor={editor} />
 
             <div className="flex-1 overflow-y-auto">
                 <EditorContent editor={editor} />

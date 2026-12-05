@@ -188,6 +188,25 @@
         "confirm": "Delete",
         "cancel": "Cancel"
     },
+    "richText": {
+        "toolbar": {
+            "bold": "Bold",
+            "italic": "Italic",
+            "heading1": "Heading 1",
+            "heading2": "Heading 2",
+            "heading3": "Heading 3",
+            "textColor": "Text color",
+            "highlight": "Highlight",
+            "increaseIndent": "Increase indent (Tab)",
+            "decreaseIndent": "Decrease indent (Shift+Tab)",
+            "bulletList": "Bullet list",
+            "orderedList": "Numbered list",
+            "quote": "Quote",
+            "divider": "Divider",
+            "undo": "Undo",
+            "redo": "Redo"
+        }
+    },
     "scenario": {
         "workspace": {
             "hideSidebar": "Hide sidebar",
@@ -239,27 +258,12 @@
             "selectPage": "Select a page from the sidebar"
         },
         "toolbar": {
-            "bold": "Bold",
-            "italic": "Italic",
-            "heading1": "Heading 1",
-            "heading2": "Heading 2",
-            "heading3": "Heading 3",
-            "textColor": "Text color",
-            "highlight": "Highlight",
-            "increaseIndent": "Increase indent (Tab)",
-            "decreaseIndent": "Decrease indent (Shift+Tab)",
-            "bulletList": "Bullet list",
-            "orderedList": "Numbered list",
-            "quote": "Quote",
-            "divider": "Divider",
             "gmOnlyBlock": "GM-only block",
             "pageLink": "Link to a page",
             "npcLink": "Link an NPC",
             "annotation": "Add a note",
             "linkRule": "Link a rule",
-            "linkLore": "Link a lore entry",
-            "undo": "Undo",
-            "redo": "Redo"
+            "linkLore": "Link a lore entry"
         },
         "outline": {
             "title": "Outline",
