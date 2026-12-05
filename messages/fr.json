@@ -1013,5 +1013,39 @@
                 }
             }
         }
+    },
+    "readingSettings": {
+        "trigger": "Affichage",
+        "tooltip": "Réglages de lecture : taille, police, largeur du texte",
+        "fontSize": "Taille du texte",
+        "smaller": "Réduire le texte",
+        "larger": "Agrandir le texte",
+        "pixels": "{size} px",
+        "fontFamily": "Police",
+        "lineWidth": "Largeur des lignes",
+        "lineHeight": "Interligne",
+        "highContrast": "Contraste renforcé",
+        "reset": "Réinitialiser",
+        "fonts": {
+            "theme": "Police de l'univers",
+            "literata": "Literata",
+            "geist": "Geist",
+            "atkinson": "Atkinson Hyperlegible",
+            "arial": "Arial",
+            "verdana": "Verdana",
+            "georgia": "Georgia",
+            "times": "Times New Roman"
+        },
+        "widths": {
+            "narrow": "Étroite",
+            "normal": "Normale",
+            "wide": "Large",
+            "full": "Pleine largeur"
+        },
+        "lineHeights": {
+            "compact": "Serré",
+            "normal": "Normal",
+            "relaxed": "Aéré"
+        }
     }
 }

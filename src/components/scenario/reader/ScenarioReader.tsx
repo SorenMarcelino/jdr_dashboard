@@ -16,6 +16,7 @@ import { AnnotationTooltip } from "./AnnotationTooltip";
 import { NpcSheetPopover } from "./NpcSheetPopover";
 import { KnowledgeEntryPreviewPopover } from "./KnowledgeEntryPreviewPopover";
 import { API_URL } from "@/lib/api";
+import { READING_HEADER_CLASS, READING_PAGE_CLASS } from "@/components/reading/reading-classes";
 
 const API = API_URL;
 
@@ -55,7 +56,7 @@ export function ScenarioReader({ gameId, scenarioId }: Props) {
         editable: false,
         editorProps: {
             attributes: {
-                class: "prose prose-sm dark:prose-invert max-w-none px-6 py-4",
+                class: READING_PAGE_CLASS,
             },
         },
     });
@@ -164,7 +165,7 @@ export function ScenarioReader({ gameId, scenarioId }: Props) {
 
     return (
         <div className="flex-1 flex flex-col min-h-0">
-            <div className="px-6 pt-4 pb-2">
+            <div className={`${READING_HEADER_CLASS} pt-4 pb-2`}>
                 <h1 className="text-2xl font-bold">{pageTitle}</h1>
             </div>
             <div className="flex-1 flex min-h-0">

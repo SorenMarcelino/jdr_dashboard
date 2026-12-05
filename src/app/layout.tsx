@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo_Narrow, Caveat, Courier_Prime, EB_Garamond, Geist, Geist_Mono, IM_Fell_English_SC, Old_Standard_TT, Permanent_Marker, Reenie_Beanie, Special_Elite } from "next/font/google";
+import { Archivo_Narrow, Atkinson_Hyperlegible, Caveat, Courier_Prime, EB_Garamond, Geist, Geist_Mono, IM_Fell_English_SC, Literata, Old_Standard_TT, Permanent_Marker, Reenie_Beanie, Special_Elite } from "next/font/google";
 import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
@@ -91,6 +91,24 @@ const caveat = Caveat({
     preload: false,
 });
 
+// Polices du réglage de lecture (scénarios, règles, lore) : téléchargées
+// seulement si l'utilisateur les choisit (cf. src/lib/reading-preferences.ts).
+const literata = Literata({
+    variable: "--font-literata",
+    subsets: ["latin"],
+    weight: ["400", "700"],
+    style: ["normal", "italic"],
+    preload: false,
+});
+
+const atkinson = Atkinson_Hyperlegible({
+    variable: "--font-atkinson",
+    subsets: ["latin"],
+    weight: ["400", "700"],
+    style: ["normal", "italic"],
+    preload: false,
+});
+
 export const metadata: Metadata = {
     title: "JDR Dashboard",
     description: "Gestion de parties de jeu de rôle en ligne",
@@ -108,7 +126,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         // les référencent dans leurs propres variables.
         <html
             lang={locale}
-            className={`${geistSans.variable} ${geistMono.variable} ${oldStandard.variable} ${courierPrime.variable} ${archivoNarrow.variable} ${specialElite.variable} ${reenieBeanie.variable} ${permanentMarker.variable} ${imFellSc.variable} ${ebGaramond.variable} ${caveat.variable}`}
+            className={`${geistSans.variable} ${geistMono.variable} ${oldStandard.variable} ${courierPrime.variable} ${archivoNarrow.variable} ${specialElite.variable} ${reenieBeanie.variable} ${permanentMarker.variable} ${imFellSc.variable} ${ebGaramond.variable} ${caveat.variable} ${literata.variable} ${atkinson.variable}`}
             suppressHydrationWarning
         >
             <body className="antialiased">

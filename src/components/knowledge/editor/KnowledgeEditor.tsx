@@ -12,6 +12,7 @@ import { CategoryField } from "../CategoryField";
 import { RichTextToolbar } from "@/components/editor/rich-text-toolbar";
 import { richTextExtensions } from "@/components/editor/rich-text-extensions";
 import { API_URL } from "@/lib/api";
+import { READING_HEADER_CLASS, READING_PAGE_CLASS } from "@/components/reading/reading-classes";
 
 const API = API_URL;
 
@@ -39,7 +40,7 @@ export function KnowledgeEditor({ gameId }: Props) {
         ],
         editorProps: {
             attributes: {
-                class: "prose prose-sm dark:prose-invert max-w-none px-6 py-4 min-h-[300px] focus:outline-none",
+                class: `${READING_PAGE_CLASS} min-h-[300px] focus:outline-none`,
             },
         },
         onUpdate: ({ editor: ed }) => {
@@ -150,7 +151,7 @@ export function KnowledgeEditor({ gameId }: Props) {
 
     return (
         <div className="flex-1 flex flex-col min-h-0">
-            <div className="px-6 pt-4 pb-2">
+            <div className={`${READING_HEADER_CLASS} pt-4 pb-2`}>
                 <input
                     type="text"
                     value={title}
@@ -160,7 +161,7 @@ export function KnowledgeEditor({ gameId }: Props) {
                 />
             </div>
 
-            <div className="px-6 pb-2 flex items-center justify-between gap-4">
+            <div className={`${READING_HEADER_CLASS} pb-2 flex items-center justify-between gap-4`}>
                 <CategoryField value={category} suggestions={categorySuggestions} onChange={handleCategoryChange} />
                 <div className="flex items-center gap-2 shrink-0">
                     <span className="text-xs text-muted-foreground">{t("visibleToggleLabel")}</span>

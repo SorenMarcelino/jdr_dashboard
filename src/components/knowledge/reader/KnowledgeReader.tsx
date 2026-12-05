@@ -7,6 +7,7 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import { useTranslations } from "next-intl";
 import { richTextExtensions } from "@/components/editor/rich-text-extensions";
 import { API_URL } from "@/lib/api";
+import { READING_PAGE_CLASS } from "@/components/reading/reading-classes";
 
 const API = API_URL;
 
@@ -32,7 +33,7 @@ export function KnowledgeReader({ gameId, type }: Props) {
         extensions: richTextExtensions,
         editable: false,
         editorProps: {
-            attributes: { class: "prose prose-sm dark:prose-invert max-w-none px-6 py-4" },
+            attributes: { class: READING_PAGE_CLASS },
         },
     });
 

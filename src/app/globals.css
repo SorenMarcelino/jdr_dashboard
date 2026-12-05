@@ -153,15 +153,25 @@ body {
   content: attr(data-placeholder);
 }
 
-/* TipTap heading & list styles (reinforce prose) */
+/* TipTap heading & list styles (reinforce prose). Tailles en em : elles
+   suivent la taille de texte choisie dans les réglages de lecture. */
 .tiptap h1 {
-  @apply text-2xl font-bold mt-6 mb-3;
+  @apply font-bold;
+  font-size: 1.6em;
+  line-height: 1.3;
+  margin: 1.5em 0 0.6em;
 }
 .tiptap h2 {
-  @apply text-xl font-semibold mt-5 mb-2;
+  @apply font-semibold;
+  font-size: 1.35em;
+  line-height: 1.35;
+  margin: 1.3em 0 0.5em;
 }
 .tiptap h3 {
-  @apply text-lg font-semibold mt-4 mb-2;
+  @apply font-semibold;
+  font-size: 1.15em;
+  line-height: 1.4;
+  margin: 1.2em 0 0.5em;
 }
 .tiptap ul {
   @apply list-disc pl-6 my-2;
@@ -175,8 +185,11 @@ body {
 .tiptap li p {
   @apply my-0;
 }
+/* Citations : texte à 85 % de l'encre plutôt que muted-foreground, trop
+   pâle pour de longs passages (textes « à lire aux joueurs »). */
 .tiptap blockquote {
-  @apply border-l-4 border-border pl-4 italic text-muted-foreground my-3;
+  @apply border-l-4 border-border pl-4 italic my-3;
+  color: hsl(var(--foreground) / 0.85);
 }
 .tiptap hr {
   @apply border-border my-4;
@@ -192,7 +205,8 @@ body {
   @apply my-4 overflow-x-auto;
 }
 .tiptap table {
-  @apply m-0 w-full border-collapse overflow-hidden text-sm;
+  @apply m-0 w-full border-collapse overflow-hidden;
+  font-size: 0.875em;
   table-layout: fixed;
 }
 .tiptap .tableWrapper > table {
@@ -241,4 +255,57 @@ body {
 
 button.scenario-gm-only-pill:hover {
   background-color: color-mix(in srgb, var(--gm-color) 25%, transparent);
+}
+
+/* ── Réglages de lecture (scénarios, règles, lore) ──────────────────────
+   Variables et attributs posés sur <html> par useApplyReadingPreferences
+   (src/hooks/use-reading-preferences.ts), valeurs dans
+   src/lib/reading-preferences.ts. Sans eux (autres pages), les valeurs de
+   repli s'appliquent.
+
+   .reading-content : le texte (éditeur TipTap et lecteurs).
+   .reading-column  : colonne centrée, posée sur le texte ET sur le titre de
+                      la page pour qu'ils restent alignés. Largeur exprimée
+                      en tailles de police (et non en ch) pour être la même
+                      quelle que soit la taille propre de l'élément ; +3rem
+                      pour le padding horizontal (px-6). */
+.tiptap.reading-content {
+  font-size: var(--reading-font-size, 1rem);
+  line-height: var(--reading-line-height, 1.75);
+}
+:root[data-reading-font] .reading-content {
+  font-family: var(--reading-font-family);
+}
+.reading-column {
+  width: 100%;
+  max-width: calc(var(--reading-measure, 36) * var(--reading-font-size, 16px) + 3rem);
+  margin-inline: auto;
+}
+:root[data-reading-width="full"] .reading-column {
+  max-width: none;
+}
+
+/* Contraste renforcé : tout le texte à l'encre pleine, liens soulignés plus
+   épais. Les couleurs choisies par l'auteur (marque de couleur) restent. */
+:root[data-reading-contrast="high"] .reading-content {
+  --tw-prose-body: hsl(var(--foreground));
+  --tw-prose-headings: hsl(var(--foreground));
+  --tw-prose-bold: hsl(var(--foreground));
+  --tw-prose-quotes: hsl(var(--foreground));
+  --tw-prose-bullets: hsl(var(--foreground));
+  --tw-prose-counters: hsl(var(--foreground));
+  --tw-prose-invert-body: hsl(var(--foreground));
+  --tw-prose-invert-headings: hsl(var(--foreground));
+  --tw-prose-invert-bold: hsl(var(--foreground));
+  --tw-prose-invert-quotes: hsl(var(--foreground));
+  --tw-prose-invert-bullets: hsl(var(--foreground));
+  --tw-prose-invert-counters: hsl(var(--foreground));
+  color: hsl(var(--foreground));
+}
+:root[data-reading-contrast="high"] .reading-content blockquote {
+  color: hsl(var(--foreground));
+}
+:root[data-reading-contrast="high"] .reading-content :is(.scenario-page-link, .scenario-npc-ref, .scenario-knowledge-ref) {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }

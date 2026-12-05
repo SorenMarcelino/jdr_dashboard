@@ -11,6 +11,7 @@ import {
     updateKnowledgeEntrySchema,
     reorderKnowledgeEntriesSchema,
     savedColorsSchema,
+    readingPreferencesSchema,
 } from "../../validation/schemas.mjs";
 
 test("loginSchema requires username and password", () => {
@@ -127,4 +128,32 @@ test("savedColorsSchema rejects more than 24 colors", () => {
 
 test("savedColorsSchema rejects a missing colors field", () => {
     assert.equal(savedColorsSchema.safeParse({}).success, false);
+});
+
+const validReadingPreferences = {
+    fontSize: 18,
+    fontFamily: "atkinson",
+    lineWidth: "narrow",
+    lineHeight: "relaxed",
+    highContrast: true,
+};
+
+test("readingPreferencesSchema accepts a complete set of known values", () => {
+    assert.ok(readingPreferencesSchema.safeParse(validReadingPreferences).success);
+});
+
+test("readingPreferencesSchema rejects font sizes outside the offered list", () => {
+    assert.ok(!readingPreferencesSchema.safeParse({ ...validReadingPreferences, fontSize: 17 }).success);
+    assert.ok(!readingPreferencesSchema.safeParse({ ...validReadingPreferences, fontSize: 200 }).success);
+});
+
+test("readingPreferencesSchema rejects unknown options and fields", () => {
+    assert.ok(!readingPreferencesSchema.safeParse({ ...validReadingPreferences, fontFamily: "comic-sans" }).success);
+    assert.ok(!readingPreferencesSchema.safeParse({ ...validReadingPreferences, lineWidth: "huge" }).success);
+    assert.ok(!readingPreferencesSchema.safeParse({ ...validReadingPreferences, color: "#fff" }).success);
+});
+
+test("readingPreferencesSchema requires every field", () => {
+    const { highContrast, ...partial } = validReadingPreferences;
+    assert.ok(!readingPreferencesSchema.safeParse(partial).success);
 });

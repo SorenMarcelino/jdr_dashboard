@@ -13,6 +13,8 @@ import { KnowledgeReader } from "./reader/KnowledgeReader";
 import { getGameTheme } from "@/config/gameThemes";
 import { useGameTheme } from "@/hooks/use-game-theme";
 import { API_URL } from "@/lib/api";
+import { ReadingSettingsMenu } from "@/components/reading/reading-settings-menu";
+import { useApplyReadingPreferences } from "@/hooks/use-reading-preferences";
 
 const API = API_URL;
 
@@ -91,6 +93,8 @@ export function KnowledgeWorkspace({ gameId, type }: Props) {
 
     // Thème visuel propre au système de jeu (posé sur <html> le temps de la consultation)
     useGameTheme(getGameTheme(game?.characterSheet));
+    // Taille, police, largeur… du texte des entrées (réglages du compte)
+    useApplyReadingPreferences();
 
     return (
         <div className="flex flex-col h-svh overflow-hidden bg-muted">
@@ -101,6 +105,7 @@ export function KnowledgeWorkspace({ gameId, type }: Props) {
                     { label: game?.name, href: `/game/${gameId}` },
                     { label: tb(type === "rule" ? "rules" : "lore") },
                 ]}
+                actions={<ReadingSettingsMenu />}
             />
             <div className="flex-1 flex min-h-0">
                 {isMJ === null ? (

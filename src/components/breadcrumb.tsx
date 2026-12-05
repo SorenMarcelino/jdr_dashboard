@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -20,7 +21,7 @@ export type BreadcrumbItem = {
  * Les univers de jeu l'habillent dans leur theme.css via les classes
  * `app-breadcrumb`, `app-breadcrumb__sep` et `app-breadcrumb__current`.
  */
-export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
+export function Breadcrumb({ items, actions }: { items: BreadcrumbItem[]; actions?: ReactNode }) {
     const t = useTranslations("breadcrumb");
     const last = items.length - 1;
 
@@ -33,9 +34,9 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
     return (
         <nav
             aria-label={t("ariaLabel")}
-            className="app-breadcrumb shrink-0 border-b bg-background px-4 py-2 text-sm text-muted-foreground"
+            className="app-breadcrumb flex shrink-0 items-center gap-2 border-b bg-background px-4 py-2 text-sm text-muted-foreground"
         >
-            <ol className="flex min-w-0 items-center gap-1.5">
+            <ol className="flex min-w-0 flex-1 items-center gap-1.5">
                 {items.map((item, i) => {
                     const isCurrent = i === last;
                     const isMiddle = i > 0 && i < last;
@@ -78,6 +79,9 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
                     );
                 })}
             </ol>
+            {/* Actions de la page (ex : réglages de lecture), à droite. La
+                marge négative garde la hauteur du fil d'Ariane. */}
+            {actions && <div className="-my-1.5 flex shrink-0 items-center text-foreground">{actions}</div>}
         </nav>
     );
 }

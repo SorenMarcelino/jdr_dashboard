@@ -1,4 +1,11 @@
 import {User} from '../models/UserModel.mjs';
+import {
+    DEFAULT_READING_PREFERENCES,
+    READING_FONT_FAMILIES,
+    READING_FONT_SIZES,
+    READING_LINE_HEIGHTS,
+    READING_LINE_WIDTHS,
+} from '../config/readingPreferences.mjs';
 
 /**
  * Récupérer tous les utilisateurs (sans mots de passe)
@@ -104,3 +111,53 @@ export const setSavedColors = async (userId, colors) => {
     return [...user.savedColors];
 };
 
+
+/**
+ * Complète les préférences de lecture avec les valeurs par défaut et écarte
+ * les valeurs inconnues (compte antérieur au réglage, option retirée…).
+ */
+export const normalizeReadingPreferences = (raw) => {
+    const prefs = raw && typeof raw === "object" ? raw : {};
+    const pick = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback);
+    return {
+        fontSize: pick(prefs.fontSize, READING_FONT_SIZES, DEFAULT_READING_PREFERENCES.fontSize),
+        fontFamily: pick(prefs.fontFamily, READING_FONT_FAMILIES, DEFAULT_READING_PREFERENCES.fontFamily),
+        lineWidth: pick(prefs.lineWidth, READING_LINE_WIDTHS, DEFAULT_READING_PREFERENCES.lineWidth),
+        lineHeight: pick(prefs.lineHeight, READING_LINE_HEIGHTS, DEFAULT_READING_PREFERENCES.lineHeight),
+        highContrast: typeof prefs.highContrast === "boolean" ? prefs.highContrast : DEFAULT_READING_PREFERENCES.highContrast,
+    };
+};
+
+/**
+ * Préférences de lecture de l'utilisateur
+ */
+export const getReadingPreferences = async (userId) => {
+    const user = await User.findById(userId).select('readingPreferences').lean();
+
+    if (!user) {
+        const error = new Error('User not found');
+        error.status = 404;
+        throw error;
+    }
+
+    return normalizeReadingPreferences(user.readingPreferences);
+};
+
+/**
+ * Remplace les préférences de lecture de l'utilisateur
+ */
+export const setReadingPreferences = async (userId, preferences) => {
+    const user = await User.findByIdAndUpdate(
+        userId,
+        { readingPreferences: normalizeReadingPreferences(preferences) },
+        { new: true, runValidators: true }
+    ).select('readingPreferences').lean();
+
+    if (!user) {
+        const error = new Error('User not found');
+        error.status = 404;
+        throw error;
+    }
+
+    return normalizeReadingPreferences(user.readingPreferences);
+};

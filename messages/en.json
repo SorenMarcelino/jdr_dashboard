@@ -1013,5 +1013,39 @@
                 }
             }
         }
+    },
+    "readingSettings": {
+        "trigger": "Display",
+        "tooltip": "Reading settings: text size, font, width",
+        "fontSize": "Text size",
+        "smaller": "Smaller text",
+        "larger": "Larger text",
+        "pixels": "{size} px",
+        "fontFamily": "Font",
+        "lineWidth": "Line width",
+        "lineHeight": "Line spacing",
+        "highContrast": "High contrast",
+        "reset": "Reset",
+        "fonts": {
+            "theme": "Game world font",
+            "literata": "Literata",
+            "geist": "Geist",
+            "atkinson": "Atkinson Hyperlegible",
+            "arial": "Arial",
+            "verdana": "Verdana",
+            "georgia": "Georgia",
+            "times": "Times New Roman"
+        },
+        "widths": {
+            "narrow": "Narrow",
+            "normal": "Normal",
+            "wide": "Wide",
+            "full": "Full width"
+        },
+        "lineHeights": {
+            "compact": "Tight",
+            "normal": "Normal",
+            "relaxed": "Relaxed"
+        }
     }
 }

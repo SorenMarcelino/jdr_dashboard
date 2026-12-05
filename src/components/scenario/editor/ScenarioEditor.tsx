@@ -20,6 +20,7 @@ import { HeadingId } from "./extensions/HeadingId";
 import { PageOutline } from "./PageOutline";
 import { TagEditor } from "../sidebar/TagEditor";
 import { API_URL } from "@/lib/api";
+import { READING_HEADER_CLASS, READING_PAGE_CLASS } from "@/components/reading/reading-classes";
 
 const API = API_URL;
 
@@ -55,7 +56,7 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
         ],
         editorProps: {
             attributes: {
-                class: "prose prose-sm dark:prose-invert max-w-none px-6 py-4 min-h-[300px] focus:outline-none",
+                class: `${READING_PAGE_CLASS} min-h-[300px] focus:outline-none`,
             },
         },
         onUpdate: ({ editor: ed }) => {
@@ -256,7 +257,7 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
     return (
         <div className="flex-1 flex flex-col min-h-0">
             {/* Titre de la page */}
-            <div className="px-6 pt-4 pb-2">
+            <div className={`${READING_HEADER_CLASS} pt-4 pb-2`}>
                 <input
                     type="text"
                     value={pageTitle}
@@ -266,7 +267,7 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
                 />
             </div>
 
-            <div className="px-6 pb-2">
+            <div className={`${READING_HEADER_CLASS} pb-2`}>
                 <TagEditor tags={currentPage?.tags ?? []} onChange={handleTagsChange} />
             </div>
 

@@ -15,6 +15,8 @@ import { resolveSystemId } from "@/lib/system-id";
 import { getGameTheme } from "@/config/gameThemes";
 import { useGameTheme } from "@/hooks/use-game-theme";
 import { API_URL } from "@/lib/api";
+import { ReadingSettingsMenu } from "@/components/reading/reading-settings-menu";
+import { useApplyReadingPreferences } from "@/hooks/use-reading-preferences";
 
 const API = API_URL;
 
@@ -72,6 +74,8 @@ function WorkspaceContent({ gameId, scenarioId, gameName }: Props) {
 
     // Thème visuel propre au système de jeu (posé sur <html> le temps de l'édition)
     useGameTheme(getGameTheme(systemId));
+    // Taille, police, largeur… du texte des pages (réglages du compte)
+    useApplyReadingPreferences();
 
     const breadcrumb = (
         <Breadcrumb
@@ -159,6 +163,8 @@ function WorkspaceContent({ gameId, scenarioId, gameName }: Props) {
                         <Users size={13} />
                         {t("npc")}
                     </button>
+                    <div className="w-px h-5 bg-border mx-1" />
+                    <ReadingSettingsMenu />
                 </div>
             </div>
 

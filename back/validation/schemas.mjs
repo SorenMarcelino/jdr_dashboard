@@ -1,4 +1,10 @@
 import { z } from "zod";
+import {
+    READING_FONT_FAMILIES,
+    READING_FONT_SIZES,
+    READING_LINE_HEIGHTS,
+    READING_LINE_WIDTHS,
+} from "../config/readingPreferences.mjs";
 
 // Objet libre (données de jeu : valeurs de fiche, contenu TipTap, etc.)
 const freeObject = z.record(z.any());
@@ -147,3 +153,13 @@ const hexColor = z.string().regex(/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, "Inval
 export const savedColorsSchema = z.object({
     colors: z.array(hexColor).max(24),
 });
+
+// ── Préférences de lecture (scénarios, règles, lore) ───────────────────
+// Objet complet : le front envoie toujours l'ensemble des réglages.
+export const readingPreferencesSchema = z.object({
+    fontSize: z.number().int().refine((n) => READING_FONT_SIZES.includes(n), "Invalid font size"),
+    fontFamily: z.enum(READING_FONT_FAMILIES),
+    lineWidth: z.enum(READING_LINE_WIDTHS),
+    lineHeight: z.enum(READING_LINE_HEIGHTS),
+    highContrast: z.boolean(),
+}).strict();

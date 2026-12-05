@@ -2,6 +2,13 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { normalizePassword } from "../utils/passwordPolicy.mjs";
 import { USERNAME_REGEX, USERNAME_RULE_MESSAGE, USERNAME_COLLATION } from "../utils/username.mjs";
+import {
+    DEFAULT_READING_PREFERENCES,
+    READING_FONT_FAMILIES,
+    READING_FONT_SIZES,
+    READING_LINE_HEIGHTS,
+    READING_LINE_WIDTHS,
+} from "../config/readingPreferences.mjs";
 
 // Aucun e-mail : le pseudo est l'identifiant de connexion, et les comptes ne
 // se créent qu'en console (back/scripts/users.mjs).
@@ -51,6 +58,38 @@ const userSchema = new mongoose.Schema({
     savedColors: {
         type: [String],
         default: [],
+    },
+    // Réglages d'affichage des scénarios, règles et lore (taille et police du
+    // texte, largeur de colonne…). Liés au compte pour suivre l'utilisateur
+    // d'un appareil à l'autre.
+    readingPreferences: {
+        type: new mongoose.Schema({
+            fontSize: {
+                type: Number,
+                enum: READING_FONT_SIZES,
+                default: DEFAULT_READING_PREFERENCES.fontSize,
+            },
+            fontFamily: {
+                type: String,
+                enum: READING_FONT_FAMILIES,
+                default: DEFAULT_READING_PREFERENCES.fontFamily,
+            },
+            lineWidth: {
+                type: String,
+                enum: READING_LINE_WIDTHS,
+                default: DEFAULT_READING_PREFERENCES.lineWidth,
+            },
+            lineHeight: {
+                type: String,
+                enum: READING_LINE_HEIGHTS,
+                default: DEFAULT_READING_PREFERENCES.lineHeight,
+            },
+            highContrast: {
+                type: Boolean,
+                default: DEFAULT_READING_PREFERENCES.highContrast,
+            },
+        }, { _id: false }),
+        default: () => ({}),
     },
 }, {
     timestamps: true // Ajoute automatiquement createdAt et updatedAt

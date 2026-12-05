@@ -1,8 +1,8 @@
 import express from "express";
 import { requireAuth } from "../middlewares/AuthMiddleware.mjs";
-import { getAllUsers, searchUsers, getSavedColors, setSavedColors } from "../services/userService.mjs";
+import { getAllUsers, searchUsers, getSavedColors, setSavedColors, getReadingPreferences, setReadingPreferences } from "../services/userService.mjs";
 import { validate } from "../middlewares/validate.mjs";
-import { savedColorsSchema } from "../validation/schemas.mjs";
+import { savedColorsSchema, readingPreferencesSchema } from "../validation/schemas.mjs";
 import { asyncHandler } from "../utils/asyncHandler.mjs";
 
 const router = express.Router();
@@ -34,6 +34,18 @@ router.get("/profile/saved-colors", requireAuth, asyncHandler(async (req, res) =
 router.put("/profile/saved-colors", requireAuth, validate(savedColorsSchema), asyncHandler(async (req, res) => {
     const colors = await setSavedColors(req.user._id, req.body.colors);
     return res.status(200).json({ success: true, colors });
+}));
+
+// Préférences de lecture (scénarios, règles, lore)
+router.get("/profile/reading-preferences", requireAuth, asyncHandler(async (req, res) => {
+    const preferences = await getReadingPreferences(req.user._id);
+    return res.status(200).json({ success: true, preferences });
+}));
+
+// Remplace l'ensemble des réglages
+router.put("/profile/reading-preferences", requireAuth, validate(readingPreferencesSchema), asyncHandler(async (req, res) => {
+    const preferences = await setReadingPreferences(req.user._id, req.body);
+    return res.status(200).json({ success: true, preferences });
 }));
 
 // Recherche d'utilisateurs
