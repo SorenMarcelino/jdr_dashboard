@@ -76,8 +76,9 @@ export const IndentExtension = Extension.create({
 
     addKeyboardShortcuts() {
         return {
-            Tab: () => this.editor.commands.increaseIndent(),
-            "Shift-Tab": () => this.editor.commands.decreaseIndent(),
+            // Dans un tableau, Tab / Shift+Tab passent d'une cellule à l'autre.
+            Tab: () => !this.editor.isActive("table") && this.editor.commands.increaseIndent(),
+            "Shift-Tab": () => !this.editor.isActive("table") && this.editor.commands.decreaseIndent(),
         };
     },
 });

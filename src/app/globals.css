@@ -185,6 +185,41 @@ body {
   color: inherit;
 }
 
+/* Tableaux TipTap (éditeur et lecteurs). Les largeurs de colonnes viennent
+   du <colgroup> généré par TableView ; le défilement horizontal évite qu'un
+   tableau large déborde de la page. */
+.tiptap .tableWrapper {
+  @apply my-4 overflow-x-auto;
+}
+.tiptap table {
+  @apply m-0 w-full border-collapse overflow-hidden text-sm;
+  table-layout: fixed;
+}
+.tiptap .tableWrapper > table {
+  @apply my-0;
+}
+.tiptap th,
+.tiptap td {
+  @apply relative min-w-[1em] border border-border px-2 py-1 align-top;
+  box-sizing: border-box;
+}
+.tiptap th {
+  @apply bg-muted text-left font-semibold text-foreground;
+}
+.tiptap th p,
+.tiptap td p {
+  @apply my-0;
+}
+.tiptap .selectedCell::after {
+  @apply pointer-events-none absolute inset-0 z-[2] bg-primary/15 content-[''];
+}
+.tiptap .column-resize-handle {
+  @apply pointer-events-none absolute -bottom-0.5 -right-0.5 top-0 z-[3] w-1 bg-primary;
+}
+.tiptap.resize-cursor {
+  @apply cursor-col-resize;
+}
+
 /* Bloc « MJ uniquement ». --gm-color vaut la couleur choisie (posée en
    style inline par la NodeView) ou, par défaut, le token destructive. */
 .scenario-gm-only-block {

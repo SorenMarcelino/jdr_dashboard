@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { ColorPalette } from "@/components/ui/ColorPalette";
 import { useDismiss } from "@/hooks/use-dismiss";
+import { TableMenu } from "@/components/editor/table-menu";
 
 export const TOOLBAR_ICON_SIZE = 16;
 
@@ -179,6 +180,11 @@ export function RichTextToolbar({ editor, renderExtraTools }: Props) {
             <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} title={t("divider")}>
                 <Minus size={iconSize} />
             </ToolbarButton>
+
+            <ToolbarSeparator />
+
+            {/* Tableaux */}
+            <TableMenu editor={editor} />
 
             {renderExtraTools?.({ editor, hasSelection })}
 

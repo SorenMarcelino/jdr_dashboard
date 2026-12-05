@@ -204,7 +204,22 @@
             "quote": "Quote",
             "divider": "Divider",
             "undo": "Undo",
-            "redo": "Redo"
+            "redo": "Redo",
+            "table": {
+                "label": "Table",
+                "insert": "Insert a table",
+                "size": "{rows} × {cols}",
+                "addRowBefore": "Insert row above",
+                "addRowAfter": "Insert row below",
+                "deleteRow": "Delete row",
+                "addColumnBefore": "Insert column left",
+                "addColumnAfter": "Insert column right",
+                "deleteColumn": "Delete column",
+                "toggleHeaderRow": "Header row",
+                "mergeCells": "Merge cells",
+                "splitCell": "Split cell",
+                "deleteTable": "Delete table"
+            }
         }
     },
     "scenario": {

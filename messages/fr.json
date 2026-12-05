@@ -204,7 +204,22 @@
             "quote": "Citation",
             "divider": "Séparateur",
             "undo": "Annuler",
-            "redo": "Rétablir"
+            "redo": "Rétablir",
+            "table": {
+                "label": "Tableau",
+                "insert": "Insérer un tableau",
+                "size": "{rows} × {cols}",
+                "addRowBefore": "Insérer une ligne au-dessus",
+                "addRowAfter": "Insérer une ligne en dessous",
+                "deleteRow": "Supprimer la ligne",
+                "addColumnBefore": "Insérer une colonne à gauche",
+                "addColumnAfter": "Insérer une colonne à droite",
+                "deleteColumn": "Supprimer la colonne",
+                "toggleHeaderRow": "Ligne d'en-tête",
+                "mergeCells": "Fusionner les cellules",
+                "splitCell": "Scinder la cellule",
+                "deleteTable": "Supprimer le tableau"
+            }
         }
     },
     "scenario": {
