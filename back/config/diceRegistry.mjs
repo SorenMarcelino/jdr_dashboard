@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+
 /**
  * Registre des types de dés disponibles.
  * Pour ajouter un nouveau dé, ajouter une entrée ici.
@@ -19,8 +21,10 @@ export function rollDice(diceType, quantity) {
         throw new Error(`Invalid quantity ${quantity} for ${diceType} (max: ${config.maxQuantity})`);
     }
 
+    // Aléa cryptographique, comme le tarot : imprévisible et exactement
+    // uniforme (tirage avec rejet). Vérifier avec npm run dice:stats.
     const results = Array.from({ length: quantity }, () =>
-        Math.floor(Math.random() * config.faces) + 1
+        crypto.randomInt(1, config.faces + 1)
     );
     return {
         diceType,
