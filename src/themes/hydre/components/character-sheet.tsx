@@ -34,7 +34,7 @@ function Panel({ title, children, className }: { title: ReactNode; children: Rea
 /** Petite plaque sombre sous un médaillon (« Charisme », « Force »…). */
 function Tag({ children }: { children: ReactNode }) {
     return (
-        <span className="hydre-text rounded-sm border border-[color:var(--hydre-brass)] bg-[color:var(--hydre-plaque)] px-2 py-px text-[12px] font-semibold leading-tight text-[color:var(--hydre-plaque-text)]">
+        <span className="hydre-text rounded-sm border border-[color:var(--hydre-brass)] bg-[color:var(--hydre-plaque)] px-2 py-px text-[0.75rem] font-semibold leading-tight text-[color:var(--hydre-plaque-text)]">
             {children}
         </span>
     );
@@ -96,7 +96,7 @@ export function HydreCharacterSheet({ template, instance, isEditable, onSave }: 
 
     const line = (id: string, label: string, className?: string) => (
         <label className={cn("flex min-w-0 items-baseline gap-2", className)}>
-            <span className="hydre-display shrink-0 text-[15px] uppercase">{label} :</span>
+            <span className="hydre-display shrink-0 text-[0.9375rem] uppercase">{label} :</span>
             <input
                 value={str(id)}
                 onChange={(e) => set(id, e.target.value)}
@@ -133,7 +133,7 @@ export function HydreCharacterSheet({ template, instance, isEditable, onSave }: 
                         <div aria-hidden="true" className="hydre-rule absolute inset-x-4 top-[38%] hidden @[480px]:block" />
                         <div className="relative grid grid-cols-3 justify-items-center gap-x-2 gap-y-4 @[480px]:grid-cols-5">
                             {CHARACTERISTICS.map((id) => (
-                                <div key={id} className="flex w-full max-w-[104px] flex-col items-center gap-1">
+                                <div key={id} className="flex w-full max-w-[6.5rem] flex-col items-center gap-1">
                                     <GearMedallion className="w-full">
                                         <span className="flex items-start">
                                             {numberInput(id, t(`characteristic.${id}`), cn("w-[2.2ch] text-[length:clamp(1.5rem,4.5cqw,2.25rem)] leading-none", HAND), 100)}
@@ -148,13 +148,13 @@ export function HydreCharacterSheet({ template, instance, isEditable, onSave }: 
 
                     <div className="grid grid-cols-2 justify-items-center gap-x-6 gap-y-4 @[480px]:grid-cols-4 @[760px]:grid-cols-2">
                         <div className="flex flex-col items-center gap-1">
-                            <BrassRing className="w-[72px]">
+                            <BrassRing className="w-[4.5rem]">
                                 {numberInput("hp_max", t("hp"), cn("w-[2.5ch] text-3xl leading-none", HAND))}
                             </BrassRing>
                             <span className="hydre-display text-center text-sm leading-tight">{t("hp")}</span>
                         </div>
                         <div className="flex flex-col items-center gap-1">
-                            <BrassRing className="w-[72px]">
+                            <BrassRing className="w-[4.5rem]">
                                 {numberInput("wounds", t("wounds"), cn("w-[2.5ch] text-3xl leading-none", HAND))}
                             </BrassRing>
                             <span className="flex items-center gap-1">
@@ -180,7 +180,7 @@ export function HydreCharacterSheet({ template, instance, isEditable, onSave }: 
                             </span>
                         </div>
                         <div className="flex flex-col items-center gap-1">
-                            <BrassRing className="w-[72px]">
+                            <BrassRing className="w-[4.5rem]">
                                 <span className="flex items-baseline">
                                     {numberInput("protection_melee", t("protectionMelee"), cn("w-[1.6ch] text-2xl leading-none", HAND))}
                                     <span className={cn("text-xl", HAND)}>/</span>
@@ -189,12 +189,12 @@ export function HydreCharacterSheet({ template, instance, isEditable, onSave }: 
                             </BrassRing>
                             <span className="flex flex-col items-center">
                                 <span className="hydre-display text-sm leading-tight">{t("protection")}</span>
-                                <span className="text-[11px] leading-tight text-muted-foreground">{t("protectionHint")}</span>
+                                <span className="text-[0.6875rem] leading-tight text-muted-foreground">{t("protectionHint")}</span>
                             </span>
                         </div>
                         <div className="flex flex-col items-center gap-1">
                             <span className="flex items-end gap-1">
-                                <BrassRing className="w-[72px]">
+                                <BrassRing className="w-[4.5rem]">
                                     {numberInput("initiative", t("initiative"), cn("w-[2.5ch] text-3xl leading-none", HAND))}
                                 </BrassRing>
                                 <span className="hydre-display pb-1 text-sm">{t("initiativeDice")}</span>
@@ -214,14 +214,14 @@ export function HydreCharacterSheet({ template, instance, isEditable, onSave }: 
                 {/* Phrase de synthèse */}
                 <div className="grid grid-cols-1 items-center gap-4 @[640px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
                     <label className="flex min-w-0 flex-col gap-1">
-                        <span className="hydre-display text-[15px] uppercase leading-tight">
+                        <span className="hydre-display text-[0.9375rem] uppercase leading-tight">
                             {t("awesome")} <span className="text-xs normal-case">{t("awesomeHint")}</span>
                         </span>
                         {ruled("awesome_because", t("awesome"), 3)}
                     </label>
                     <DecorGear className="hidden h-14 w-14 text-[color:var(--hydre-brass-dark)] @[640px]:block" />
                     <label className="flex min-w-0 flex-col gap-1">
-                        <span className="hydre-display text-[15px] uppercase leading-tight">{t("outcast")}</span>
+                        <span className="hydre-display text-[0.9375rem] uppercase leading-tight">{t("outcast")}</span>
                         {ruled("outcast_because", t("outcast"), 3)}
                     </label>
                 </div>
@@ -238,7 +238,7 @@ export function HydreCharacterSheet({ template, instance, isEditable, onSave }: 
                                     const label = skillLabel(field.id, field.label);
                                     return (
                                         <label key={field.id} className="contents">
-                                            <span className="truncate text-[15px] font-semibold leading-tight">{label}</span>
+                                            <span className="truncate text-[0.9375rem] font-semibold leading-tight">{label}</span>
                                             {numberInput(field.id, label, cn("hydre-box h-7 w-full text-xl leading-none", HAND), 100)}
                                             <span className="text-xs">%</span>
                                         </label>
@@ -251,7 +251,7 @@ export function HydreCharacterSheet({ template, instance, isEditable, onSave }: 
                         <Panel title={t("possessions")}>
                             {ruled("possessions", t("possessions"), 7)}
                             <label className="mt-3 flex items-center gap-2">
-                                <span className="hydre-display text-[15px] uppercase">{t("encumbrance")} :</span>
+                                <span className="hydre-display text-[0.9375rem] uppercase">{t("encumbrance")} :</span>
                                 {numberInput("encumbrance", t("encumbrance"), cn("hydre-box h-8 w-14 text-xl leading-none", HAND))}
                             </label>
                         </Panel>

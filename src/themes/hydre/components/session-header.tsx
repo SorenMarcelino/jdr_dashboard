@@ -11,7 +11,7 @@ import { DecorGear } from "./ornaments";
 /** Engrenages de laiton entremêlés — décor de l'en-tête (couverture du livre). */
 function GearCluster() {
     return (
-        <div aria-hidden="true" className="pointer-events-none absolute -right-6 -top-10 hidden h-[190px] w-[300px] text-[color:var(--hydre-brass)] opacity-25 sm:block">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-6 -top-10 hidden h-[11.875rem] w-[18.75rem] text-[color:var(--hydre-brass)] opacity-25 sm:block">
             <DecorGear className="absolute right-16 top-2 h-36 w-36" />
             <DecorGear className="absolute right-0 top-24 h-24 w-24" spokes={false} />
             <DecorGear className="absolute right-48 top-20 h-20 w-20" />
@@ -62,7 +62,7 @@ export function HydreSessionHeader({ game, gameId, isMJ }: SessionHeaderProps) {
                                 href={tab.href}
                                 aria-current={tab.current ? "page" : undefined}
                                 className={cn(
-                                    "hydre-display rounded-t-sm border border-b-0 px-5 text-[15px] transition-colors",
+                                    "hydre-display rounded-t-sm border border-b-0 px-5 text-[0.9375rem] transition-colors",
                                     tab.current
                                         ? "border-[color:var(--hydre-brass)] bg-background pb-2 pt-2.5 text-[color:var(--hydre-brass-light)]"
                                         : "border-border bg-secondary pb-1.5 pt-2 text-muted-foreground hover:text-foreground"
@@ -76,7 +76,7 @@ export function HydreSessionHeader({ game, gameId, isMJ }: SessionHeaderProps) {
                     {isMJ && (
                         <div className="flex items-center gap-2 pb-2">
                             <span className="text-xs text-muted-foreground">{t("inviteCode")}</span>
-                            <span className="flex gap-[3px]" aria-label={game.inviteCode.split("").join(" ")}>
+                            <span className="flex gap-[0.1875rem]" aria-label={game.inviteCode.split("").join(" ")}>
                                 {game.inviteCode.split("").map((ch, i) => (
                                     <span
                                         key={i}

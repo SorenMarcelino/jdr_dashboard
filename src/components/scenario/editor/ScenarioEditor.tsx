@@ -107,7 +107,7 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
         ],
         editorProps: {
             attributes: {
-                class: `${READING_PAGE_CLASS} min-h-[300px] focus:outline-none`,
+                class: `${READING_PAGE_CLASS} min-h-[18.75rem] focus:outline-none`,
             },
         },
         onUpdate: ({ editor: ed }) => {

@@ -9,7 +9,7 @@ export function ArchivesPlayerSelector({ players, selectedId, onSelect }: Player
     const t = useTranslations("skins.magnus");
 
     return (
-        <div role="group" aria-label={t("chooseSheet")} className="flex items-end gap-[3px]">
+        <div role="group" aria-label={t("chooseSheet")} className="flex items-end gap-[0.1875rem]">
             {players.map((player) => {
                 const active = player._id === selectedId;
                 return (

@@ -29,7 +29,7 @@ export function MessageFrame({ message, isOwn, ownOnRight, onDelete, children }:
     return (
         <div className={cn("group relative flex flex-col", isPrivate && "border-l-2 border-dashed border-primary/60 pl-2")}>
             {isPrivate && (
-                <span className={cn("flex items-center gap-1 px-1 text-[10px] font-medium text-primary", alignRight ? "self-end" : "self-start")}>
+                <span className={cn("flex items-center gap-1 px-1 text-[0.625rem] font-medium text-primary", alignRight ? "self-end" : "self-start")}>
                     <Lock className="h-2.5 w-2.5" aria-hidden />
                     {isOwn ? t("privateTo", { username: message.recipientUsername ?? "" }) : t("privateForYou")}
                 </span>

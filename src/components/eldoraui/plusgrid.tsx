@@ -83,7 +83,7 @@ export function PlusGridIcon({
             aria-hidden="true"
             className={clsx(
                 className,
-                "absolute size-[15px] fill-black/10 dark:fill-white/15",
+                "absolute size-[0.9375rem] fill-black/10 dark:fill-white/15",
                 yClass,
                 xClass,
             )}

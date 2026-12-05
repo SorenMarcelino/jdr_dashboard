@@ -29,7 +29,7 @@ export function ArchivesTextMessage({ message, isGm }: ChatMessageProps) {
             <div className="min-w-0">
                 <p
                     className={cn(
-                        "archives-label text-[13px] font-bold uppercase",
+                        "archives-label text-[0.8125rem] font-bold uppercase",
                         isGm && "text-[color:var(--archives-signal-ink)]"
                     )}
                 >
@@ -38,7 +38,7 @@ export function ArchivesTextMessage({ message, isGm }: ChatMessageProps) {
                 <p
                     className={cn(
                         "break-words",
-                        isGm ? "archives-display text-[17px] italic leading-snug" : "text-sm leading-relaxed"
+                        isGm ? "archives-display text-[1.0625rem] italic leading-snug" : "text-sm leading-relaxed"
                     )}
                 >
                     {message.content}
@@ -139,7 +139,7 @@ export function ArchivesDiceBar({ onRoll, disabled }: DiceBarProps) {
                     </button>
                 </div>
             </div>
-            <div role="group" aria-label={t("rollGroup")} className="flex gap-[3px]">
+            <div role="group" aria-label={t("rollGroup")} className="flex gap-[0.1875rem]">
                 {DICE_LIST.map((dice) => {
                     const q = Math.min(quantity, dice.maxQuantity);
                     return (
@@ -184,7 +184,7 @@ export function ArchivesChatInput({ onSend, disabled }: ChatInputProps) {
                     onChange={(e) => setValue(e.target.value)}
                     disabled={disabled}
                     placeholder={t("placeholder")}
-                    className="archives-line h-10 min-w-0 flex-1 px-0.5 text-[15px] placeholder:text-muted-foreground/80"
+                    className="archives-line h-10 min-w-0 flex-1 px-0.5 text-[0.9375rem] placeholder:text-muted-foreground/80"
                 />
                 <button
                     type="submit"

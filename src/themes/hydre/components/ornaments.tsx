@@ -80,7 +80,7 @@ export function DecorGear({ className, spokes = true }: { className?: string; sp
 export function Plaque({ children, className, as: Tag = "h3" }: { children: ReactNode; className?: string; as?: "h2" | "h3" | "span" }) {
     return (
         <Tag className={cn("hydre-plaque inline-block max-w-full", className)}>
-            <span className="hydre-display truncate px-5 py-1 text-[15px] uppercase leading-tight tracking-wide">{children}</span>
+            <span className="hydre-display truncate px-5 py-1 text-[0.9375rem] uppercase leading-tight tracking-wide">{children}</span>
         </Tag>
     );
 }

@@ -94,7 +94,7 @@ export function Navbar({ game }: { game?: NavbarGame }) {
                     width={logoAsset.width}
                     height={logoAsset.height}
                     priority
-                    className="h-10 w-auto max-w-[200px] object-contain object-left"
+                    className="h-10 w-auto max-w-[12.5rem] object-contain object-left"
                 />
             </Link>
 

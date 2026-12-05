@@ -93,7 +93,7 @@ export function CharacterSheetField({ field, value, onChange, readOnly = false }
                     value={(value as string) ?? ""}
                     onChange={(e) => onChange(id, e.target.value)}
                     disabled={readOnly}
-                    className="text-sm min-h-[80px] resize-y"
+                    className="text-sm min-h-[5rem] resize-y"
                 />
             </div>
         );
@@ -196,7 +196,7 @@ export function CharacterSheetField({ field, value, onChange, readOnly = false }
         return (
             <div className="flex flex-col gap-2">
                 <Label htmlFor={id} className="text-xs font-medium">{displayLabel}</Label>
-                <div className="relative w-full aspect-square rounded-lg overflow-hidden border bg-muted flex items-center justify-center max-w-[120px]">
+                <div className="relative w-full aspect-square rounded-lg overflow-hidden border bg-muted flex items-center justify-center max-w-[7.5rem]">
                     {url
                         ? <Image src={url} alt={displayLabel} fill unoptimized sizes="120px" className="object-cover" />
                         : <span className="text-3xl text-muted-foreground">👤</span>

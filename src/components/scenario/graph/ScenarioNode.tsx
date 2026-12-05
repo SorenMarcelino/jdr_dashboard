@@ -15,7 +15,7 @@ function ScenarioNodeComponent({ data }: NodeProps) {
 
     return (
         <div
-            className={`px-4 py-3 rounded-lg border shadow-sm min-w-[120px] max-w-[200px] transition-colors ${
+            className={`px-4 py-3 rounded-lg border shadow-sm min-w-[7.5rem] max-w-[12.5rem] transition-colors ${
                 isCurrent
                     ? "border-primary bg-primary/10 ring-2 ring-primary/30"
                     : isEntry
@@ -32,7 +32,7 @@ function ScenarioNodeComponent({ data }: NodeProps) {
                     {tags.map((tag) => (
                         <span
                             key={tag}
-                            className="text-[9px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground"
+                            className="text-[0.5625rem] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground"
                         >
                             {tag}
                         </span>
@@ -41,7 +41,7 @@ function ScenarioNodeComponent({ data }: NodeProps) {
             )}
 
             {isEntry && (
-                <div className="text-[9px] text-primary font-medium mt-1">Point d&apos;entrée</div>
+                <div className="text-[0.5625rem] text-primary font-medium mt-1">Point d&apos;entrée</div>
             )}
 
             <Handle type="source" position={Position.Bottom} className="!w-2 !h-2 !bg-muted-foreground" />

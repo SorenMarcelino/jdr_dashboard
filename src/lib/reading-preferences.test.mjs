@@ -46,7 +46,7 @@ test("stepFontSize moves through the list and stops at its ends", () => {
 
 test("readingRootStyle keeps the theme font and a bounded column by default", () => {
     const { vars, attrs } = readingRootStyle(DEFAULT_READING_PREFERENCES);
-    assert.equal(vars["--reading-font-size"], "16px");
+    assert.equal(vars["--reading-font-size"], "1rem");
     assert.equal(vars["--reading-line-height"], "1.75");
     assert.equal(vars["--reading-font-family"], null);
     assert.equal(vars["--reading-measure"], "36");

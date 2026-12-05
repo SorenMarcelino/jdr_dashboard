@@ -36,7 +36,7 @@ export function HydreWidgetShell({ id, title, headerRight, onDetach, detached, c
         <div className="flex h-full flex-col">
             <div className="drag-handle flex shrink-0 cursor-grab select-none items-end gap-2 pb-1 pl-2 active:cursor-grabbing">
                 <span className="hydre-plaque min-w-0 max-w-[70%]">
-                    <span className="hydre-display truncate px-5 py-1 text-[15px] uppercase leading-tight tracking-wide">{title}</span>
+                    <span className="hydre-display truncate px-5 py-1 text-[0.9375rem] uppercase leading-tight tracking-wide">{title}</span>
                 </span>
                 <div
                     className="ml-auto flex min-w-0 cursor-default items-end gap-1 overflow-x-auto"

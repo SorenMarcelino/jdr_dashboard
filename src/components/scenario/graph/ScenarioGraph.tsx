@@ -76,7 +76,7 @@ export function ScenarioGraph({ gameId, scenarioId, compact = false }: Props) {
                         label: link.label,
                         animated: page._id === currentPageId,
                         style: { stroke: "hsl(var(--primary))" },
-                        labelStyle: { fontSize: 10 },
+                        labelStyle: { fontSize: "0.625rem" },
                     });
                 }
             }

@@ -14,7 +14,7 @@ function ThreadMotif() {
             aria-hidden="true"
             viewBox="0 0 620 230"
             preserveAspectRatio="xMaxYMid slice"
-            className="pointer-events-none absolute right-0 top-0 hidden h-full w-[640px] max-w-[70%] opacity-60 sm:block"
+            className="pointer-events-none absolute right-0 top-0 hidden h-full w-[40rem] max-w-[70%] opacity-60 sm:block"
             fill="none"
             stroke="var(--archives-thread)"
             strokeWidth="1"
@@ -73,7 +73,7 @@ export function ArchivesSessionHeader({ game, gameId, isMJ }: SessionHeaderProps
                                 href={tab.href}
                                 aria-current={tab.current ? "page" : undefined}
                                 className={cn(
-                                    "archives-tab archives-label text-[15px] transition-colors",
+                                    "archives-tab archives-label text-[0.9375rem] transition-colors",
                                     tab.current
                                         ? "bg-background px-6 pb-2 pt-2.5 font-bold text-accent-foreground"
                                         : "bg-secondary px-5 pb-1.5 pt-2 font-semibold text-muted-foreground hover:text-foreground"
@@ -87,7 +87,7 @@ export function ArchivesSessionHeader({ game, gameId, isMJ }: SessionHeaderProps
                     {isMJ && (
                         <div className="flex items-center gap-2 pb-2">
                             <span className="text-xs text-muted-foreground">{t("inviteCode")}</span>
-                            <span className="flex gap-[3px]" aria-label={game.inviteCode.split("").join(" ")}>
+                            <span className="flex gap-[0.1875rem]" aria-label={game.inviteCode.split("").join(" ")}>
                                 {game.inviteCode.split("").map((ch, i) => (
                                     <span
                                         key={i}

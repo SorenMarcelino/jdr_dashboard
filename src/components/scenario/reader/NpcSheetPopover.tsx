@@ -58,7 +58,7 @@ export function NpcSheetPopover({ gameId, sheetId, npcName, onClose }: Props) {
                     <h3 className="text-sm font-bold flex items-center gap-2">
                         {npcName}
                         {sheet?.isNpc && (
-                            <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded font-normal text-muted-foreground">PNJ</span>
+                            <span className="text-[0.625rem] bg-muted px-1.5 py-0.5 rounded font-normal text-muted-foreground">PNJ</span>
                         )}
                     </h3>
                     <button onClick={onClose} className="p-1 hover:bg-muted rounded transition-colors">

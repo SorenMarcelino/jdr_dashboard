@@ -59,7 +59,7 @@ export function DiceBar({ onRoll, disabled }: Props) {
                                 disabled:opacity-30`}
                         >
                             <Icon className="w-5 h-5" />
-                            <span className="text-[10px] font-medium leading-none">{dice.label}</span>
+                            <span className="text-[0.625rem] font-medium leading-none">{dice.label}</span>
                         </button>
                     );
                 })}

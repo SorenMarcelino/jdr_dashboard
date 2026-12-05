@@ -118,7 +118,7 @@ export function ScenarioList({ gameId }: Props) {
                 {s.description && (
                     <p className="text-xs text-muted-foreground truncate mt-0.5">{s.description}</p>
                 )}
-                <div className="flex items-center gap-3 text-[10px] text-muted-foreground mt-1">
+                <div className="flex items-center gap-3 text-[0.625rem] text-muted-foreground mt-1">
                     <span className="flex items-center gap-1">
                         <FileStack size={11} />
                         {t("pageCount", { count: s.pageCount })}

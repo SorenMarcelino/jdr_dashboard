@@ -29,7 +29,7 @@ const BLOT_PATH =
     "M50 4 C62 1 69 11 80 13 C93 16 99 29 94 41 C100 52 97 66 88 74 C82 87 67 95 54 90 C41 97 25 92 18 82 C5 76 1 61 6 50 C0 37 8 21 20 16 C30 5 40 8 50 4 Z";
 
 function SectionLabel({ children, className }: { children: ReactNode; className?: string }) {
-    return <h3 className={cn("archives-label text-[13px] font-bold uppercase", className)}>{children}</h3>;
+    return <h3 className={cn("archives-label text-[0.8125rem] font-bold uppercase", className)}>{children}</h3>;
 }
 
 export function ArchivesCharacterSheet({ template, instance, isEditable, onSave }: CharacterSheetProps) {
@@ -79,7 +79,7 @@ export function ArchivesCharacterSheet({ template, instance, isEditable, onSave 
                 />
                 {opts.suffix}
             </span>
-            <span className="px-1 text-[11px] text-[color:var(--archives-signal-ink)]">{label}</span>
+            <span className="px-1 text-[0.6875rem] text-[color:var(--archives-signal-ink)]">{label}</span>
         </label>
     );
 
@@ -134,7 +134,7 @@ export function ArchivesCharacterSheet({ template, instance, isEditable, onSave 
                 <div className="flex flex-wrap border border-foreground">
                     {(["tier", "effort", "xp"] as const).map((id) => (
                         <label key={id} className="flex flex-1 basis-24 flex-col gap-0.5 border-r border-foreground px-4 py-2">
-                            <span className="archives-label text-[13px] font-bold uppercase">{t(id)}</span>
+                            <span className="archives-label text-[0.8125rem] font-bold uppercase">{t(id)}</span>
                             <input
                                 type="number"
                                 min={0}
@@ -146,15 +146,15 @@ export function ArchivesCharacterSheet({ template, instance, isEditable, onSave 
                         </label>
                     ))}
                     <fieldset className="flex flex-[3_1_18rem] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
-                        <legend className="archives-label float-left w-full text-[13px] font-bold uppercase">{t("recovery")}</legend>
+                        <legend className="archives-label float-left w-full text-[0.8125rem] font-bold uppercase">{t("recovery")}</legend>
                         {RECOVERY.map(([id, key]) => (
-                            <label key={id} className="inline-flex min-h-9 items-center gap-2 text-[13px]">
+                            <label key={id} className="inline-flex min-h-9 items-center gap-2 text-[0.8125rem]">
                                 <input
                                     type="checkbox"
                                     checked={Boolean(values[id])}
                                     onChange={(e) => set(id, e.target.checked)}
                                     disabled={readOnly}
-                                    className="h-[18px] w-[18px] accent-[color:var(--archives-ink)]"
+                                    className="h-[1.125rem] w-[1.125rem] accent-[color:var(--archives-ink)]"
                                 />
                                 {t(key)}
                             </label>
@@ -176,8 +176,8 @@ export function ArchivesCharacterSheet({ template, instance, isEditable, onSave 
                         return (
                             <div key={pool} className="flex min-w-0 flex-col gap-3 border border-foreground px-4 py-3">
                                 <div className="flex items-baseline justify-between gap-2">
-                                    <span className="archives-label text-[17px] font-bold uppercase">{label}</span>
-                                    <label className="flex items-baseline gap-1 text-[13px]">
+                                    <span className="archives-label text-[1.0625rem] font-bold uppercase">{label}</span>
+                                    <label className="flex items-baseline gap-1 text-[0.8125rem]">
                                         {t("edge")}
                                         <input
                                             type="number"
@@ -241,7 +241,7 @@ export function ArchivesCharacterSheet({ template, instance, isEditable, onSave 
                 {/* Piste de dégâts + stress */}
                 <div className="grid grid-cols-1 items-start gap-6 @[640px]:grid-cols-[3fr_2fr]">
                     <fieldset className="flex min-w-0 flex-col gap-2">
-                        <legend className="archives-label pb-2 text-[13px] font-bold uppercase">{t("damageTrack")}</legend>
+                        <legend className="archives-label pb-2 text-[0.8125rem] font-bold uppercase">{t("damageTrack")}</legend>
                         <div className="flex border border-foreground">
                             {damageOptions.map((option) => {
                                 const active = option === damage;
@@ -266,14 +266,14 @@ export function ArchivesCharacterSheet({ template, instance, isEditable, onSave 
                             })}
                         </div>
                         {t.has(`damageNote.${damage}`) && (
-                            <p className="text-[13px] leading-snug">
+                            <p className="text-[0.8125rem] leading-snug">
                                 <b>{t(`damage.${damage}`)}.</b> {t(`damageNote.${damage}`)}
                             </p>
                         )}
                     </fieldset>
 
                     <div className="flex min-w-0 items-center gap-4">
-                        <div className="relative h-[92px] w-[96px] shrink-0">
+                        <div className="relative h-[5.75rem] w-[6rem] shrink-0">
                             <svg aria-hidden="true" viewBox="0 0 100 96" className="absolute inset-0 h-full w-full">
                                 <path d={BLOT_PATH} fill="var(--archives-wound)" />
                                 <circle cx="95" cy="88" r="3" fill="var(--archives-wound)" />
@@ -326,7 +326,7 @@ export function ArchivesCharacterSheet({ template, instance, isEditable, onSave 
 
                 {/* Dossier personnel */}
                 <details className="group border-t border-foreground pt-3">
-                    <summary className="archives-label cursor-pointer list-none text-[13px] font-bold uppercase">
+                    <summary className="archives-label cursor-pointer list-none text-[0.8125rem] font-bold uppercase">
                         <span className="mr-2 inline-block transition-transform group-open:rotate-90">▸</span>
                         {t("dossier")}
                     </summary>

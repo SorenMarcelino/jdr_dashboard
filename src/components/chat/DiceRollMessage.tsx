@@ -27,7 +27,7 @@ export function DiceRollMessage({ message }: { message: ChatMessage; isOwn: bool
                     <span className={`font-bold ${colorClass}`}>
                         {roll.quantity > 1 ? `${roll.quantity}${roll.diceType}` : roll.diceType}
                     </span>
-                    <span className="ml-auto text-[10px] text-muted-foreground/60">{format.dateTime(new Date(message.createdAt), { hour: "2-digit", minute: "2-digit" })}</span>
+                    <span className="ml-auto text-[0.625rem] text-muted-foreground/60">{format.dateTime(new Date(message.createdAt), { hour: "2-digit", minute: "2-digit" })}</span>
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">

@@ -96,7 +96,7 @@ export function ColorPalette({ value, onChange }: Props) {
     }, []);
 
     return (
-        <div className="flex w-[196px] flex-col gap-2">
+        <div className="flex w-[12.25rem] flex-col gap-2">
             <div className="flex flex-wrap gap-1">
                 <Swatch color={null} title={t("default")} selected={current === null} onSelect={() => onChange(null)} />
                 {DEFAULT_COLORS.map((c) => (

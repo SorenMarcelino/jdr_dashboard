@@ -9,7 +9,7 @@ export function TextMessage({ message, isOwn }: { message: ChatMessage; isOwn: b
     return (
         <div className={`flex flex-col gap-0.5 max-w-[85%] ${isOwn ? "self-end items-end" : "self-start items-start"}`}>
             {!isOwn && (
-                <span className="text-[10px] font-medium text-muted-foreground px-1">{message.username}</span>
+                <span className="text-[0.625rem] font-medium text-muted-foreground px-1">{message.username}</span>
             )}
             <div className={`rounded-lg px-3 py-1.5 text-sm break-words ${
                 isOwn
@@ -18,7 +18,7 @@ export function TextMessage({ message, isOwn }: { message: ChatMessage; isOwn: b
             }`}>
                 {message.content}
             </div>
-            <span className="text-[10px] text-muted-foreground/60 px-1">{format.dateTime(new Date(message.createdAt), { hour: "2-digit", minute: "2-digit" })}</span>
+            <span className="text-[0.625rem] text-muted-foreground/60 px-1">{format.dateTime(new Date(message.createdAt), { hour: "2-digit", minute: "2-digit" })}</span>
         </div>
     );
 }

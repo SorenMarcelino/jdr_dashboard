@@ -106,13 +106,13 @@ export function KnowledgeSidebar({ gameId, type }: Props) {
                 <div className="flex items-center gap-1 mt-2">
                     <button
                         onClick={() => setGroupByCategory(false)}
-                        className={`flex-1 px-2 py-1 text-[11px] rounded ${!groupByCategory ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
+                        className={`flex-1 px-2 py-1 text-[0.6875rem] rounded ${!groupByCategory ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
                     >
                         {t("viewList")}
                     </button>
                     <button
                         onClick={() => setGroupByCategory(true)}
-                        className={`flex-1 flex items-center justify-center gap-1 px-2 py-1 text-[11px] rounded ${groupByCategory ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
+                        className={`flex-1 flex items-center justify-center gap-1 px-2 py-1 text-[0.6875rem] rounded ${groupByCategory ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
                     >
                         <Tags size={11} />
                         {t("viewByCategory")}
@@ -124,7 +124,7 @@ export function KnowledgeSidebar({ gameId, type }: Props) {
                 {groupByCategory && groups ? (
                     Array.from(groups.entries()).map(([category, categoryEntries]) => (
                         <div key={category} className="mb-3">
-                            <h3 className="px-2 py-1 text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
+                            <h3 className="px-2 py-1 text-[0.625rem] uppercase tracking-wide text-muted-foreground font-semibold">
                                 {category}
                             </h3>
                             {categoryEntries.map((entry) => (

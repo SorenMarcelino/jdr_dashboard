@@ -61,7 +61,7 @@ export function KnowledgeSelector({ gameId, entryType, onSelect, onClose }: Prop
                     ) : (
                         Array.from(groups.entries()).map(([category, categoryEntries]) => (
                             <div key={category}>
-                                <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold px-3 pt-2 pb-1">
+                                <p className="text-[0.625rem] uppercase tracking-widest text-muted-foreground font-semibold px-3 pt-2 pb-1">
                                     {category}
                                 </p>
                                 {categoryEntries.map((entry) => (

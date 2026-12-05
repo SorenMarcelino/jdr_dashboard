@@ -28,13 +28,13 @@ export function PageListItem({ title, tags, isActive, isEntry, onClick, onDelete
             <div className="flex-1 min-w-0">
                 <span className="block truncate">{title}</span>
                 {tags.length > 0 && (
-                    <span className="block truncate text-[10px] text-muted-foreground/70">
+                    <span className="block truncate text-[0.625rem] text-muted-foreground/70">
                         {tags.join(" · ")}
                     </span>
                 )}
             </div>
             {isEntry && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/20 text-primary shrink-0">
+                <span className="text-[0.625rem] px-1.5 py-0.5 rounded bg-primary/20 text-primary shrink-0">
                     {t("entryBadge")}
                 </span>
             )}

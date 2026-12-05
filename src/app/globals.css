@@ -99,6 +99,19 @@ body {
 }
 
 @layer base {
+  /* Taille générale de l'interface : la police racine suit l'écran pour que
+     les proportions d'un écran 1080p se retrouvent en 1440p. 16px jusqu'à
+     ~1920×1070 de fenêtre, puis croissance linéaire jusqu'à ×4/3 (1440p).
+     La plus petite des deux dimensions décide : un ultra-large 2560×1080
+     reste à 16px. Plancher et plafond en % : un navigateur réglé sur une
+     police par défaut plus grande est respecté, et le zoom à 200 % agrandit
+     toujours le texte (WCAG 1.4.4).
+     Tout ce qui doit suivre s'exprime donc en rem (classes Tailwind, valeurs
+     arbitraires `-[…rem]`) ; seuls les liserés et ombres restent en px. Les
+     points de rupture Tailwind (sm, md, lg…) sont en px et ne bougent pas. */
+  html {
+    font-size: clamp(100%, min(0.8333vw, 1.5vh), 133.333%);
+  }
   * {
     @apply border-border;
   }
@@ -248,7 +261,7 @@ body {
 }
 
 .scenario-gm-only-pill {
-  @apply inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium;
+  @apply inline-flex items-center rounded-full px-2 py-0.5 text-[0.6875rem] font-medium;
   color: var(--gm-color);
   background-color: color-mix(in srgb, var(--gm-color) 15%, transparent);
 }
@@ -278,7 +291,7 @@ button.scenario-gm-only-pill:hover {
 }
 .reading-column {
   width: 100%;
-  max-width: calc(var(--reading-measure, 36) * var(--reading-font-size, 16px) + 3rem);
+  max-width: calc(var(--reading-measure, 36) * var(--reading-font-size, 1rem) + 3rem);
   margin-inline: auto;
 }
 :root[data-reading-width="full"] .reading-column {

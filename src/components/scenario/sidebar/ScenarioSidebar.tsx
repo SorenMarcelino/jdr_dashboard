@@ -109,13 +109,13 @@ export function ScenarioSidebar({ gameId, scenarioId }: Props) {
                 <div className="flex items-center gap-1 mt-2">
                     <button
                         onClick={() => setGroupByTag(false)}
-                        className={`flex-1 px-2 py-1 text-[11px] rounded ${!groupByTag ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
+                        className={`flex-1 px-2 py-1 text-[0.6875rem] rounded ${!groupByTag ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
                     >
                         {t("viewList")}
                     </button>
                     <button
                         onClick={() => setGroupByTag(true)}
-                        className={`flex-1 flex items-center justify-center gap-1 px-2 py-1 text-[11px] rounded ${groupByTag ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
+                        className={`flex-1 flex items-center justify-center gap-1 px-2 py-1 text-[0.6875rem] rounded ${groupByTag ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
                     >
                         <Tags size={11} />
                         {t("viewByTag")}
@@ -127,7 +127,7 @@ export function ScenarioSidebar({ gameId, scenarioId }: Props) {
                 {groupByTag && groups ? (
                     Array.from(groups.entries()).map(([tag, tagPages]) => (
                         <div key={tag} className="mb-3">
-                            <h3 className="px-2 py-1 text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
+                            <h3 className="px-2 py-1 text-[0.625rem] uppercase tracking-wide text-muted-foreground font-semibold">
                                 {tag}
                             </h3>
                             {tagPages.map((page) => (

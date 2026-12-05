@@ -112,7 +112,7 @@ export function readingRootStyle(prefs: ReadingPreferences): {
     const measure = READING_MEASURES[prefs.lineWidth];
     return {
         vars: {
-            "--reading-font-size": `${prefs.fontSize}px`,
+            "--reading-font-size": `${prefs.fontSize / 16}rem`,
             "--reading-line-height": String(READING_LINE_HEIGHT_VALUES[prefs.lineHeight]),
             "--reading-font-family": fontStack,
             "--reading-measure": measure === null ? null : String(measure),

@@ -17,7 +17,7 @@ export function TarotMessage({ message }: { message: ChatMessage; isOwn: boolean
                     ? t("tarotDrawn", { username: tarot.drawerName ?? message.username, count: tarot.count })
                     : t("tarotSecret", { username: tarot.drawerName ?? message.username })}
             </span>
-            <span className="text-[10px] text-muted-foreground/60">
+            <span className="text-[0.625rem] text-muted-foreground/60">
                 {format.dateTime(new Date(message.createdAt), { hour: "2-digit", minute: "2-digit" })}
             </span>
         </div>

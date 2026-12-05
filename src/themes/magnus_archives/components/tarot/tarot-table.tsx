@@ -17,14 +17,14 @@ const TILTS = [-3, 1.8, -1.2, 2.4, -0.6];
 
 // Largeur d'une lame : relative au plateau (container query), plafonnée.
 const CARD_WIDTH: Record<TarotSpread, string> = {
-    unique: "min(200px, 58cqw)",
-    trois: "min(164px, calc((100cqw - 72px) / 3.15))",
-    croix: "min(94px, calc((100cqw - 64px) / 3.3))",
+    unique: "min(12.5rem, 58cqw)",
+    trois: "min(10.25rem, calc((100cqw - 4.5rem) / 3.15))",
+    croix: "min(5.875rem, calc((100cqw - 4rem) / 3.3))",
 };
 const COL_GAP: Record<TarotSpread, string> = {
     unique: "0px",
-    trois: "clamp(12px, 4cqw, 30px)",
-    croix: "clamp(10px, 4cqw, 26px)",
+    trois: "clamp(0.75rem, 4cqw, 1.875rem)",
+    croix: "clamp(0.625rem, 4cqw, 1.625rem)",
 };
 const CARD_BOX: CSSProperties = {
     width: "var(--cw)",
@@ -107,7 +107,7 @@ export function ArchivesTarotTable({ state, connected, isMJ, currentUserId, play
                     <div className="flex items-end gap-3.5 pl-1">
                         <DeckBox />
                         <div className="pb-1">
-                            <p className="archives-pencil text-[24px] leading-[0.9] text-[#D9D3BE]" style={{ transform: "rotate(-3deg)" }}>
+                            <p className="archives-pencil text-[1.5rem] leading-[0.9] text-[#D9D3BE]" style={{ transform: "rotate(-3deg)" }}>
                                 {t("remaining", { count: remaining })}
                             </p>
                             {isMJ && (
@@ -126,15 +126,15 @@ export function ArchivesTarotTable({ state, connected, isMJ, currentUserId, play
                     {isMJ ? (
                         <form
                             onSubmit={submit}
-                            className="archives-typewriter relative bg-[#E2DDCD] px-3.5 pb-3 pt-3.5 text-[13px] shadow-[0_8px_18px_rgba(0,0,0,0.5)]"
+                            className="archives-typewriter relative bg-[#E2DDCD] px-3.5 pb-3 pt-3.5 text-[0.8125rem] shadow-[0_8px_18px_rgba(0,0,0,0.5)]"
                             style={{ transform: "rotate(-1.2deg)" }}
                         >
-                            <span aria-hidden="true" className="absolute -top-2.5 left-1/2 h-5 w-[70px] -translate-x-1/2 rotate-2 bg-[color:var(--archives-tape)]" />
-                            <p className="archives-text border-b border-[color:var(--archives-ink)] pb-1 text-[11px] font-bold tracking-[0.08em]">{t("formTitle")}</p>
+                            <span aria-hidden="true" className="absolute -top-2.5 left-1/2 h-5 w-[4.375rem] -translate-x-1/2 rotate-2 bg-[color:var(--archives-tape)]" />
+                            <p className="archives-text border-b border-[color:var(--archives-ink)] pb-1 text-[0.6875rem] font-bold tracking-[0.08em]">{t("formTitle")}</p>
                             <fieldset className="mt-2 flex flex-col gap-0.5">
                                 <legend className="text-xs text-[#4A4B45]">{t("spreadLegend")}</legend>
                                 {TAROT_SPREAD_LIST.map((key) => (
-                                    <label key={key} className="flex min-h-[26px] cursor-pointer items-center gap-2">
+                                    <label key={key} className="flex min-h-[1.625rem] cursor-pointer items-center gap-2">
                                         <input
                                             type="radio"
                                             name={`${uid}-spread`}
@@ -147,7 +147,7 @@ export function ArchivesTarotTable({ state, connected, isMJ, currentUserId, play
                                 ))}
                             </fieldset>
                             <div className="mt-1.5 flex flex-col gap-0.5 border-t border-dashed border-[#8D8A80] pt-1.5">
-                                <label className="flex min-h-[26px] cursor-pointer items-center gap-2">
+                                <label className="flex min-h-[1.625rem] cursor-pointer items-center gap-2">
                                     <input
                                         type="checkbox"
                                         checked={form.allowReversed}
@@ -156,7 +156,7 @@ export function ArchivesTarotTable({ state, connected, isMJ, currentUserId, play
                                     />
                                     {t("allowReversed")}
                                 </label>
-                                <label className="flex min-h-[26px] cursor-pointer items-center gap-2">
+                                <label className="flex min-h-[1.625rem] cursor-pointer items-center gap-2">
                                     <input
                                         type="checkbox"
                                         checked={form.secret}
@@ -171,7 +171,7 @@ export function ArchivesTarotTable({ state, connected, isMJ, currentUserId, play
                                 <select
                                     value={form.drawer}
                                     onChange={(e) => update({ drawer: e.target.value })}
-                                    className="archives-typewriter h-[34px] border-0 border-b border-[color:var(--archives-ink)] bg-transparent text-sm text-[color:var(--archives-ink)]"
+                                    className="archives-typewriter h-[2.125rem] border-0 border-b border-[color:var(--archives-ink)] bg-transparent text-sm text-[color:var(--archives-ink)]"
                                 >
                                     {players.map((p) => (
                                         <option key={p._id} value={p._id}>{p.username}</option>
@@ -189,14 +189,14 @@ export function ArchivesTarotTable({ state, connected, isMJ, currentUserId, play
                                         onChange={(e) => update({ npcName: e.target.value })}
                                         maxLength={60}
                                         placeholder={t("npcPlaceholder")}
-                                        className="archives-line archives-typewriter h-[30px] text-sm placeholder:text-[#77756C]"
+                                        className="archives-line archives-typewriter h-[1.875rem] text-sm placeholder:text-[#77756C]"
                                     />
                                 </label>
                             )}
                             <button
                                 type="submit"
                                 disabled={!connected || !grant}
-                                className="archives-text mt-2.5 h-10 w-full border-2 border-[color:var(--archives-stamp)] text-[13px] font-bold tracking-[0.16em] text-[color:var(--archives-stamp)] disabled:opacity-40"
+                                className="archives-text mt-2.5 h-10 w-full border-2 border-[color:var(--archives-stamp)] text-[0.8125rem] font-bold tracking-[0.16em] text-[color:var(--archives-stamp)] disabled:opacity-40"
                                 style={{ transform: "rotate(-1deg)" }}
                             >
                                 {active ? t("regrant") : t("grant")}
@@ -204,8 +204,8 @@ export function ArchivesTarotTable({ state, connected, isMJ, currentUserId, play
                         </form>
                     ) : (
                         <p
-                            className="archives-pencil self-start bg-[color:var(--archives-postit)] px-3.5 pb-[18px] pt-3.5 text-[24px] leading-[0.95] text-[#2A2A33] shadow-[0_8px_16px_rgba(0,0,0,0.45)] @4xl:w-full"
-                            style={{ transform: "rotate(2.5deg)", maxWidth: 220 }}
+                            className="archives-pencil self-start bg-[color:var(--archives-postit)] px-3.5 pb-[1.125rem] pt-3.5 text-[1.5rem] leading-[0.95] text-[#2A2A33] shadow-[0_8px_16px_rgba(0,0,0,0.45)] @4xl:w-full"
+                            style={{ transform: "rotate(2.5deg)", maxWidth: "13.75rem" }}
                         >
                             {sticky}
                         </p>
@@ -219,7 +219,7 @@ export function ArchivesTarotTable({ state, connected, isMJ, currentUserId, play
                     style={{ containerType: "inline-size" }}
                 >
                     {!active && !isMJ ? (
-                        <p className="archives-pencil max-w-[16rem] text-center text-[26px] leading-[0.95] text-[#D9D3BE]" style={{ transform: "rotate(-2deg)" }}>
+                        <p className="archives-pencil max-w-[16rem] text-center text-[1.625rem] leading-[0.95] text-[#D9D3BE]" style={{ transform: "rotate(-2deg)" }}>
                             {t("tableEmpty")}
                         </p>
                     ) : (
@@ -303,7 +303,7 @@ export function ArchivesTarotTable({ state, connected, isMJ, currentUserId, play
                 {/* Transcription de la déposition */}
                 <aside className="relative row-start-3 @xl:col-start-2 @xl:row-start-2 @4xl:col-start-3 @4xl:row-start-1">
                     <div
-                        className="archives-typewriter relative flex h-full min-h-[22rem] flex-col gap-2.5 overflow-hidden bg-[#E8E4D8] px-5 pb-4 pt-5 text-[13.5px] leading-[1.5] shadow-[0_14px_30px_rgba(0,0,0,0.55)]"
+                        className="archives-typewriter relative flex h-full min-h-[22rem] flex-col gap-2.5 overflow-hidden bg-[#E8E4D8] px-5 pb-4 pt-5 text-[0.8438rem] leading-[1.5] shadow-[0_14px_30px_rgba(0,0,0,0.55)]"
                         style={{ transform: "rotate(0.7deg)" }}
                     >
                         {!active ? (
@@ -345,16 +345,16 @@ function Recorder({ recording, canDraw, onDraw, counter, statusText }: {
     statusText: string;
 }) {
     const t = useTranslations("skins.magnus.tarot");
-    const key = "flex h-11 w-[38px] items-center justify-center rounded-[3px] bg-[#C9C5B6] shadow-[0_3px_0_#77756C]";
+    const key = "flex h-11 w-[2.375rem] items-center justify-center rounded-[0.1875rem] bg-[#C9C5B6] shadow-[0_3px_0_#77756C]";
     return (
-        <div className="relative rounded-[10px] bg-[#2B2E2A] px-3.5 pb-3.5 pt-3 text-[#A7AA9F] shadow-[0_12px_26px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.09)]">
-            <div className="archives-text flex items-center justify-between text-[10px] tracking-[0.08em]">
+        <div className="relative rounded-[0.625rem] bg-[#2B2E2A] px-3.5 pb-3.5 pt-3 text-[#A7AA9F] shadow-[0_12px_26px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.09)]">
+            <div className="archives-text flex items-center justify-between text-[0.625rem] tracking-[0.08em]">
                 <span>{t("recorderLabel")}</span>
                 <svg width="10" height="10" viewBox="0 0 10 10" className="archives-rec-light" data-running={recording} aria-hidden="true">
                     <circle cx="5" cy="5" r="4" fill={recording ? "#E0473A" : "#5A2A24"} />
                 </svg>
             </div>
-            <div className="mt-2 flex h-[74px] items-center justify-around rounded-md border-2 border-[#191B19] bg-[#0B0D0C] shadow-[inset_0_2px_6px_rgba(0,0,0,0.8)]">
+            <div className="mt-2 flex h-[4.625rem] items-center justify-around rounded-md border-2 border-[#191B19] bg-[#0B0D0C] shadow-[inset_0_2px_6px_rgba(0,0,0,0.8)]">
                 <Reel wound={27} running={recording} />
                 <div className="h-3.5 w-10 border-y-2 border-[#3E2E22]" />
                 <Reel wound={17} running={recording} />
@@ -369,17 +369,17 @@ function Recorder({ recording, canDraw, onDraw, counter, statusText }: {
                     disabled={!canDraw}
                     aria-label={t("recordAria")}
                     title={t("recordAria")}
-                    className="archives-key flex h-11 w-11 items-center justify-center rounded-[3px] bg-[#9E2A20] shadow-[0_3px_0_#5A140E] disabled:opacity-55"
+                    className="archives-key flex h-11 w-11 items-center justify-center rounded-[0.1875rem] bg-[#9E2A20] shadow-[0_3px_0_#5A140E] disabled:opacity-55"
                 >
                     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#F2E3DA" /></svg>
                 </button>
                 <div role="img" aria-label={t("counterAria", { value: counter })} className="ml-auto flex gap-0.5">
                     {counter.split("").map((digit, i) => (
-                        <span key={i} className="archives-text flex h-[22px] w-3.5 items-center justify-center rounded-sm bg-[#0B0D0C] text-sm text-[#E6E2D2]">{digit}</span>
+                        <span key={i} className="archives-text flex h-[1.375rem] w-3.5 items-center justify-center rounded-sm bg-[#0B0D0C] text-sm text-[#E6E2D2]">{digit}</span>
                     ))}
                 </div>
             </div>
-            <p aria-live="polite" className="archives-text mt-2 text-[11px] text-[#C9CCBF]">{statusText}</p>
+            <p aria-live="polite" className="archives-text mt-2 text-[0.6875rem] text-[#C9CCBF]">{statusText}</p>
         </div>
     );
 }
@@ -398,12 +398,12 @@ function Reel({ wound, running }: { wound: number; running: boolean }) {
 function DeckBox() {
     const t = useTranslations("skins.magnus.tarot");
     return (
-        <div aria-hidden="true" className="relative h-[104px] w-[70px]">
-            <div className="absolute left-1.5 top-1.5 h-[98px] w-16 rotate-[4deg] bg-[#B9B4A4]" />
-            <div className="absolute left-[3px] top-[3px] h-[98px] w-16 -rotate-2 bg-[#C8C3B3]" />
-            <div className="absolute left-0 top-0 h-[98px] w-16 rotate-1 border border-[#A49E8C] bg-[#D6D0BE] p-[5px]">
-                <div className="archives-text text-[6.5px] font-bold tracking-[0.06em]">{t("backSlip")}</div>
-                <div className="mt-[3px] h-[62px]" style={{ backgroundImage: "repeating-linear-gradient(to bottom, transparent 0 7px, rgba(78, 63, 126, 0.45) 7px 8px)" }} />
+        <div aria-hidden="true" className="relative h-[6.5rem] w-[4.375rem]">
+            <div className="absolute left-1.5 top-1.5 h-[6.125rem] w-16 rotate-[4deg] bg-[#B9B4A4]" />
+            <div className="absolute left-[0.1875rem] top-[0.1875rem] h-[6.125rem] w-16 -rotate-2 bg-[#C8C3B3]" />
+            <div className="absolute left-0 top-0 h-[6.125rem] w-16 rotate-1 border border-[#A49E8C] bg-[#D6D0BE] p-[0.3125rem]">
+                <div className="archives-text text-[0.4063rem] font-bold tracking-[0.06em]">{t("backSlip")}</div>
+                <div className="mt-[0.1875rem] h-[3.875rem]" style={{ backgroundImage: "repeating-linear-gradient(to bottom, transparent 0 7px, rgba(78, 63, 126, 0.45) 7px 8px)" }} />
             </div>
         </div>
     );
@@ -429,7 +429,7 @@ function Statement({ cardId, reversed, slotKey, player, allowReversed, secret }:
                 <span>{t("statementNo", { code: card?.code ?? "" })}</span>
                 <span>{t("page")}</span>
             </div>
-            <p className="text-[12.5px] leading-[1.45] text-[#4A4B45]">
+            <p className="text-[0.7813rem] leading-[1.45] text-[#4A4B45]">
                 {t(reversed ? "cardLineReversed" : "cardLine", { name })}
                 <br />
                 {t("regarding", { of })}
@@ -441,12 +441,12 @@ function Statement({ cardId, reversed, slotKey, player, allowReversed, secret }:
             <p>{t(`cards.${cardId}.${reversed ? "rev" : "up"}`)}</p>
             <p>{t("outro")}</p>
             <p className="text-xs text-[#8E1C14]">{t("click")}</p>
-            <p className="archives-pencil text-[24px] leading-[0.95] text-[#3F4652]" style={{ transform: "rotate(-2.5deg)" }}>
+            <p className="archives-pencil text-[1.5rem] leading-[0.95] text-[#3F4652]" style={{ transform: "rotate(-2.5deg)" }}>
                 {t(`cards.${cardId}.${reversed ? "kwRev" : "kwUp"}`)}
             </p>
             {allowReversed && (
                 <p className="relative mt-auto bg-[#F1EDE2] px-3 py-2.5 text-xs leading-[1.4] text-[#34352F] shadow-[0_3px_8px_rgba(0,0,0,0.18)]" style={{ transform: "rotate(-1.5deg)" }}>
-                    <svg viewBox="0 0 30 8" className="absolute -top-[3px] left-[18px] h-2 w-[30px]" aria-hidden="true">
+                    <svg viewBox="0 0 30 8" className="absolute -top-[0.1875rem] left-[1.125rem] h-2 w-[1.875rem]" aria-hidden="true">
                         <path d="M2 6 L2 2 L28 2 L28 6" fill="none" stroke="#8A8B85" strokeWidth="1.6" />
                     </svg>
                     <span className="archives-text font-bold">{t("attached", { orientation: t(reversed ? "upright" : "reversed") })}</span>{" "}
@@ -454,7 +454,7 @@ function Statement({ cardId, reversed, slotKey, player, allowReversed, secret }:
                 </p>
             )}
             <span
-                className="archives-text pointer-events-none absolute right-[18px] border-[3px] px-2.5 py-[3px] text-[15px] font-bold tracking-[0.14em] opacity-80"
+                className="archives-text pointer-events-none absolute right-[1.125rem] border-[3px] px-2.5 py-[0.1875rem] text-[0.9375rem] font-bold tracking-[0.14em] opacity-80"
                 style={{
                     bottom: allowReversed ? 150 : 24,
                     borderColor: stampColor,
@@ -485,10 +485,10 @@ function Redacted({ player }: { player: string }) {
                     <rect x="0" y="164" width="150" height="12" />
                 </g>
             </svg>
-            <p className="archives-pencil text-[30px] leading-[0.9] text-[#8E1C14]" style={{ transform: "rotate(-4deg)" }}>{t("redactedNote")}</p>
+            <p className="archives-pencil text-[1.875rem] leading-[0.9] text-[#8E1C14]" style={{ transform: "rotate(-4deg)" }}>{t("redactedNote")}</p>
             <p className="mt-auto text-xs leading-[1.45] text-[#4A4B45]">{t("redactedDest", { player })}</p>
             <span
-                className="archives-text pointer-events-none absolute right-[18px] top-[90px] border-[3px] border-[#8E1C14] px-2.5 py-[3px] text-[17px] font-bold tracking-[0.14em] text-[#8E1C14] opacity-85"
+                className="archives-text pointer-events-none absolute right-[1.125rem] top-[5.625rem] border-[3px] border-[#8E1C14] px-2.5 py-[0.1875rem] text-[1.0625rem] font-bold tracking-[0.14em] text-[#8E1C14] opacity-85"
                 style={{ transform: "rotate(-11deg)", filter: "url(#archives-tarot-ink)" }}
             >
                 {t("confidential")}

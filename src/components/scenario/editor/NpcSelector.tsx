@@ -64,7 +64,7 @@ export function NpcSelector({ gameId, onSelect, onClose }: Props) {
         >
             <span>{getSheetName(sheet)}</span>
             {sheet.isNpc && (
-                <span className="text-[10px] bg-muted-foreground/10 text-muted-foreground px-1.5 py-0.5 rounded font-medium">
+                <span className="text-[0.625rem] bg-muted-foreground/10 text-muted-foreground px-1.5 py-0.5 rounded font-medium">
                     PNJ
                 </span>
             )}
@@ -100,7 +100,7 @@ export function NpcSelector({ gameId, onSelect, onClose }: Props) {
                         <>
                             {filteredNpc.length > 0 && (
                                 <div>
-                                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold px-3 pt-2 pb-1">
+                                    <p className="text-[0.625rem] uppercase tracking-widest text-muted-foreground font-semibold px-3 pt-2 pb-1">
                                         PNJ
                                     </p>
                                     {filteredNpc.map(renderSheet)}
@@ -108,7 +108,7 @@ export function NpcSelector({ gameId, onSelect, onClose }: Props) {
                             )}
                             {filteredPlayers.length > 0 && (
                                 <div>
-                                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold px-3 pt-2 pb-1">
+                                    <p className="text-[0.625rem] uppercase tracking-widest text-muted-foreground font-semibold px-3 pt-2 pb-1">
                                         Joueurs
                                     </p>
                                     {filteredPlayers.map(renderSheet)}

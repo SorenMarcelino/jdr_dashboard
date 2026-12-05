@@ -27,7 +27,7 @@ export function HydreTarotMessage({ message }: ChatMessageProps) {
                 {tarot.visible ? (
                     <div className="flex flex-wrap items-center gap-3.5">
                         <div
-                            className="grid shrink-0 gap-[3px]"
+                            className="grid shrink-0 gap-[0.1875rem]"
                             style={{
                                 gridTemplateColumns: `repeat(${layout.cols}, 32px)`,
                                 gridTemplateRows: `repeat(${Math.max(...layout.slots.map((s) => s.row))}, 54px)`,
@@ -39,7 +39,7 @@ export function HydreTarotMessage({ message }: ChatMessageProps) {
                                 return (
                                     <div
                                         key={i}
-                                        className="rounded-[3px] bg-[#100D0B] p-[3px] shadow-[0_0_0_1px_#C9A25A,inset_0_0_0_2px_#100D0B,inset_0_0_0_2.6px_rgba(201,162,90,0.55),0_2px_4px_rgba(0,0,0,0.3)]"
+                                        className="rounded-[0.1875rem] bg-[#100D0B] p-[0.1875rem] shadow-[0_0_0_1px_#C9A25A,inset_0_0_0_2px_#100D0B,inset_0_0_0_2.6px_rgba(201,162,90,0.55),0_2px_4px_rgba(0,0,0,0.3)]"
                                         style={{ gridColumn: slot?.col, gridRow: slot?.row, transform: card.reversed ? "rotate(180deg)" : undefined }}
                                     >
                                         {art && <GoldEmblem art={{ ...art, h: "" }} weight={2.6} className="h-full w-full" />}
@@ -51,7 +51,7 @@ export function HydreTarotMessage({ message }: ChatMessageProps) {
                             <p className="hydre-display text-sm tracking-wide text-[color:var(--hydre-slate)]">{header}</p>
                             <ul className="mt-1">
                                 {tarot.cards.map((card, i) => (
-                                    <li key={i} className="text-[15px] leading-[1.32]">
+                                    <li key={i} className="text-[0.9375rem] leading-[1.32]">
                                         <span className="hydre-display tracking-[0.08em] text-[color:var(--hydre-brass-dark)]">
                                             {HYDRE_DECK[card.cardId]?.num || "—"}
                                         </span>{" "}
@@ -67,12 +67,12 @@ export function HydreTarotMessage({ message }: ChatMessageProps) {
                         </div>
                     </div>
                 ) : (
-                    <div className="relative h-[108px] overflow-hidden bg-[#100D0B] shadow-[0_0_0_1px_#8C6A2E,0_4px_10px_rgba(46,33,22,0.35)]">
+                    <div className="relative h-[6.75rem] overflow-hidden bg-[#100D0B] shadow-[0_0_0_1px_#8C6A2E,0_4px_10px_rgba(46,33,22,0.35)]">
                         <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
                             <path d="M0 0 L50 24 L100 0" fill="none" stroke="rgba(201, 162, 90, 0.5)" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
                         </svg>
-                        <HydraSeal className="absolute left-1/2 top-[58px] -ml-[26px] -mt-[26px] h-[52px] w-[52px]" label={t("sealAria")} />
-                        <span className="hydre-display absolute bottom-2.5 left-3.5 text-[13px] tracking-[0.12em] text-[#E2C47F]">{t("sealedTitle")}</span>
+                        <HydraSeal className="absolute left-1/2 top-[3.625rem] -ml-[1.625rem] -mt-[1.625rem] h-[3.25rem] w-[3.25rem]" label={t("sealAria")} />
+                        <span className="hydre-display absolute bottom-2.5 left-3.5 text-[0.8125rem] tracking-[0.12em] text-[#E2C47F]">{t("sealedTitle")}</span>
                         <span className="absolute bottom-2.5 right-3.5 text-sm italic text-[#A9927A]">{t("msgSealedTo", { player: drawerName })}</span>
                     </div>
                 )}

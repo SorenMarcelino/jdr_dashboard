@@ -28,10 +28,10 @@ export function HydreTextMessage({ message, isGm }: ChatMessageProps) {
         <div className={ROW}>
             <TimeStamp iso={message.createdAt} />
             <div className="min-w-0">
-                <p className={cn("hydre-display text-[13px] uppercase tracking-wide", isGm ? "text-[color:var(--hydre-plaque)]" : "text-[color:var(--hydre-slate)]")}>
+                <p className={cn("hydre-display text-[0.8125rem] uppercase tracking-wide", isGm ? "text-[color:var(--hydre-plaque)]" : "text-[color:var(--hydre-slate)]")}>
                     {isGm ? t("gm") : message.username}
                 </p>
-                <p className={cn("break-words leading-snug", isGm ? "text-[17px] italic" : "text-[15px]")}>{message.content}</p>
+                <p className={cn("break-words leading-snug", isGm ? "text-[1.0625rem] italic" : "text-[0.9375rem]")}>{message.content}</p>
             </div>
         </div>
     );
@@ -176,7 +176,7 @@ export function HydreChatInput({ onSend, disabled }: ChatInputProps) {
                     onChange={(e) => setValue(e.target.value)}
                     disabled={disabled}
                     placeholder={t("placeholder")}
-                    className="hydre-line h-10 min-w-0 flex-1 px-0.5 text-[16px] placeholder:text-muted-foreground/80"
+                    className="hydre-line h-10 min-w-0 flex-1 px-0.5 text-[1rem] placeholder:text-muted-foreground/80"
                 />
                 <button
                     type="submit"
