@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import {
     Bold, Italic, Heading1, Heading2, Heading3,
     List, ListOrdered, Quote, Minus, Undo2, Redo2,
-    Palette, IndentIncrease, IndentDecrease, Highlighter,
+    Palette, IndentIncrease, IndentDecrease, Highlighter, EyeOff,
 } from "lucide-react";
 import { ColorPalette } from "@/components/ui/ColorPalette";
 import { useDismiss } from "@/hooks/use-dismiss";
@@ -185,6 +185,11 @@ export function RichTextToolbar({ editor, renderExtraTools }: Props) {
 
             {/* Tableaux */}
             <TableMenu editor={editor} />
+
+            {/* Bloc caché aux joueurs */}
+            <ToolbarButton onClick={() => editor.chain().focus().toggleGmOnlyBlock().run()} isActive={editor.isActive("gmOnlyBlock")} title={t("gmOnlyBlock")}>
+                <EyeOff size={iconSize} />
+            </ToolbarButton>
 
             {renderExtraTools?.({ editor, hasSelection })}
 

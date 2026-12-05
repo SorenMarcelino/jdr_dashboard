@@ -203,6 +203,7 @@
             "orderedList": "Numbered list",
             "quote": "Quote",
             "divider": "Divider",
+            "gmOnlyBlock": "GM-only block (hidden from players)",
             "undo": "Undo",
             "redo": "Redo",
             "table": {
@@ -273,7 +274,6 @@
             "selectPage": "Select a page from the sidebar"
         },
         "toolbar": {
-            "gmOnlyBlock": "GM-only block",
             "pageLink": "Link to a page",
             "npcLink": "Link an NPC",
             "annotation": "Add a note",

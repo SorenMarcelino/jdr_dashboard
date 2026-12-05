@@ -1,5 +1,6 @@
 import { KnowledgeEntry } from "../models/KnowledgeEntryModel.mjs";
 import { assertMJAccess, assertGameAccess } from "../utils/gameAccess.mjs";
+import { stripGmOnlyContent } from "../utils/stripGmOnlyContent.mjs";
 
 function parseType(req) {
     const { type } = req.query;
@@ -68,7 +69,12 @@ export async function getEntry(req, res, next) {
             return res.status(404).json({ success: false, message: "Entrée introuvable." });
         }
 
-        res.json({ success: true, entry });
+        if (isCreator) return res.json({ success: true, entry });
+
+        // Les blocs « MJ uniquement » ne quittent jamais le serveur pour un joueur.
+        const playerEntry = entry.toObject();
+        playerEntry.content = stripGmOnlyContent(playerEntry.content);
+        res.json({ success: true, entry: playerEntry });
     } catch (err) {
         next(err);
     }

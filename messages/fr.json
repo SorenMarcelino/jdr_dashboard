@@ -203,6 +203,7 @@
             "orderedList": "Liste numérotée",
             "quote": "Citation",
             "divider": "Séparateur",
+            "gmOnlyBlock": "Bloc MJ uniquement (caché aux joueurs)",
             "undo": "Annuler",
             "redo": "Rétablir",
             "table": {
@@ -273,7 +274,6 @@
             "selectPage": "Sélectionnez une page dans la barre latérale"
         },
         "toolbar": {
-            "gmOnlyBlock": "Bloc MJ uniquement",
             "pageLink": "Lier à une page",
             "npcLink": "Lier un PNJ",
             "annotation": "Ajouter une note",

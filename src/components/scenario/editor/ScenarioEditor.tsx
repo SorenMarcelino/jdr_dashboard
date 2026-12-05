@@ -16,7 +16,6 @@ import { NpcReferenceMark } from "./extensions/NpcReferenceMark";
 import { AnnotationMark } from "./extensions/AnnotationMark";
 import { KnowledgeReferenceMark } from "./extensions/KnowledgeReferenceMark";
 import { KnowledgeSelector } from "./KnowledgeSelector";
-import { GmOnlyBlock } from "./extensions/GmOnlyBlock";
 import { HeadingId } from "./extensions/HeadingId";
 import { PageOutline } from "./PageOutline";
 import { TagEditor } from "../sidebar/TagEditor";
@@ -47,7 +46,6 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
         immediatelyRender: false,
         extensions: [
             ...richTextExtensions,
-            GmOnlyBlock,
             HeadingId,
             Placeholder.configure({ placeholder: t("placeholder") }),
             ScenarioPageLinkMark,

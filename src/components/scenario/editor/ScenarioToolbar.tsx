@@ -2,7 +2,7 @@
 
 import type { Editor } from "@tiptap/react";
 import { useTranslations } from "next-intl";
-import { Link, UserCircle, StickyNote, EyeOff, ScrollText, Landmark } from "lucide-react";
+import { Link, UserCircle, StickyNote, ScrollText, Landmark } from "lucide-react";
 import {
     RichTextToolbar,
     ToolbarButton,
@@ -25,12 +25,8 @@ export function ScenarioToolbar({ editor, onAddPageLink, onAddNpcRef, onAddAnnot
     return (
         <RichTextToolbar
             editor={editor}
-            renderExtraTools={({ editor: ed, hasSelection }) => (
+            renderExtraTools={({ hasSelection }) => (
                 <>
-                    <ToolbarButton onClick={() => ed.chain().focus().toggleGmOnlyBlock().run()} isActive={ed.isActive("gmOnlyBlock")} title={t("gmOnlyBlock")}>
-                        <EyeOff size={iconSize} />
-                    </ToolbarButton>
-
                     <ToolbarSeparator />
 
                     {/* Annotations spéciales */}

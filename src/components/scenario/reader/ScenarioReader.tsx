@@ -10,7 +10,6 @@ import { ScenarioPageLinkMark } from "../editor/extensions/ScenarioPageLinkMark"
 import { NpcReferenceMark } from "../editor/extensions/NpcReferenceMark";
 import { AnnotationMark } from "../editor/extensions/AnnotationMark";
 import { KnowledgeReferenceMark } from "../editor/extensions/KnowledgeReferenceMark";
-import { GmOnlyBlock } from "../editor/extensions/GmOnlyBlock";
 import { HeadingId } from "../editor/extensions/HeadingId";
 import { PageOutline } from "../editor/PageOutline";
 import { AnnotationTooltip } from "./AnnotationTooltip";
@@ -52,7 +51,7 @@ export function ScenarioReader({ gameId, scenarioId }: Props) {
 
     const editor = useEditor({
         immediatelyRender: false,
-        extensions: [...richTextExtensions, GmOnlyBlock, HeadingId, ScenarioPageLinkMark, NpcReferenceMark, AnnotationMark, KnowledgeReferenceMark],
+        extensions: [...richTextExtensions, HeadingId, ScenarioPageLinkMark, NpcReferenceMark, AnnotationMark, KnowledgeReferenceMark],
         editable: false,
         editorProps: {
             attributes: {
