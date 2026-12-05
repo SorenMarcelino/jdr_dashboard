@@ -32,6 +32,13 @@
         "lore": "Lore",
         "scenarios": "Scénarios"
     },
+    "sectionTabs": {
+        "ariaLabel": "Sections de la partie",
+        "board": "Partie",
+        "scenarios": "Scénarios",
+        "rules": "Règles",
+        "lore": "Lore"
+    },
     "auth": {
         "login": {
             "title": "Bon retour",

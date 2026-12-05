@@ -32,6 +32,13 @@
         "lore": "Lore",
         "scenarios": "Scenarios"
     },
+    "sectionTabs": {
+        "ariaLabel": "Game sections",
+        "board": "Game",
+        "scenarios": "Scenarios",
+        "rules": "Rules",
+        "lore": "Lore"
+    },
     "auth": {
         "login": {
             "title": "Welcome back",

@@ -1,0 +1,84 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+// Node exécute directement le TypeScript (type stripping).
+import {
+    forgetScenario,
+    getKnowledgeEntry,
+    getLastScenario,
+    getScenarioPage,
+    pickRemembered,
+    rememberKnowledgeEntry,
+    rememberScenario,
+    rememberScenarioPage,
+} from "./section-memory.ts";
+
+function memoryStorage() {
+    const map = new Map();
+    return {
+        getItem: (k) => (map.has(k) ? map.get(k) : null),
+        setItem: (k, v) => map.set(k, String(v)),
+        removeItem: (k) => map.delete(k),
+    };
+}
+
+test("remembers the last scenario per game", () => {
+    const s = memoryStorage();
+    assert.equal(getLastScenario("g1", s), null);
+    rememberScenario("g1", "sA", s);
+    rememberScenario("g2", "sB", s);
+    assert.equal(getLastScenario("g1", s), "sA");
+    assert.equal(getLastScenario("g2", s), "sB");
+});
+
+test("remembers the last page per scenario", () => {
+    const s = memoryStorage();
+    rememberScenarioPage("g1", "sA", "p3", s);
+    rememberScenarioPage("g1", "sB", "p9", s);
+    assert.equal(getScenarioPage("g1", "sA", s), "p3");
+    assert.equal(getScenarioPage("g1", "sB", s), "p9");
+});
+
+test("forgetScenario clears it only if it is the last one, and always clears its page", () => {
+    const s = memoryStorage();
+    rememberScenario("g1", "sA", s);
+    rememberScenarioPage("g1", "sA", "p3", s);
+    rememberScenarioPage("g1", "sB", "p9", s);
+
+    forgetScenario("g1", "sB", s);
+    assert.equal(getLastScenario("g1", s), "sA");
+    assert.equal(getScenarioPage("g1", "sB", s), null);
+
+    forgetScenario("g1", "sA", s);
+    assert.equal(getLastScenario("g1", s), null);
+    assert.equal(getScenarioPage("g1", "sA", s), null);
+});
+
+test("rules and lore are remembered separately", () => {
+    const s = memoryStorage();
+    rememberKnowledgeEntry("g1", "rule", "r1", s);
+    rememberKnowledgeEntry("g1", "lore", "l1", s);
+    assert.equal(getKnowledgeEntry("g1", "rule", s), "r1");
+    assert.equal(getKnowledgeEntry("g1", "lore", s), "l1");
+    assert.equal(getKnowledgeEntry("g2", "rule", s), null);
+});
+
+test("no storage or a throwing storage falls back silently", () => {
+    const throwing = {
+        getItem: () => { throw new Error("denied"); },
+        setItem: () => { throw new Error("quota"); },
+        removeItem: () => { throw new Error("denied"); },
+    };
+    for (const s of [null, throwing]) {
+        assert.doesNotThrow(() => rememberScenario("g1", "sA", s));
+        assert.equal(getLastScenario("g1", s), null);
+        assert.doesNotThrow(() => forgetScenario("g1", "sA", s));
+    }
+});
+
+test("pickRemembered keeps the remembered item only if it still exists", () => {
+    const items = [{ _id: "a" }, { _id: "b" }];
+    assert.equal(pickRemembered(items, "b", "a"), "b");
+    assert.equal(pickRemembered(items, "deleted", "a"), "a");
+    assert.equal(pickRemembered(items, null, "a"), "a");
+    assert.equal(pickRemembered([], "b", undefined), null);
+});

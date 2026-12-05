@@ -290,3 +290,28 @@ body[data-game-theme="hydre"] {
     color: var(--hydre-brass-light);
     font-weight: 400;
 }
+
+/* Onglets de section : plaques de laiton posées sous le filet du fil d'Ariane */
+[data-game-theme="hydre"] .app-section-tabs {
+    padding-top: 0.5rem;
+    border-color: var(--hydre-brass);
+    background-color: var(--hydre-wood-raised);
+}
+
+[data-game-theme="hydre"] .app-section-tabs__tab {
+    margin-bottom: 0;
+    border: 1px solid hsl(var(--border));
+    border-bottom-width: 0;
+    border-radius: 0.125rem 0.125rem 0 0;
+    background-color: hsl(var(--secondary));
+    padding: 0.375rem 1.25rem;
+    font-family: var(--hydre-font-display);
+    font-size: 15px;
+    font-weight: 400;
+}
+
+[data-game-theme="hydre"] .app-section-tabs__tab[aria-current="page"] {
+    border-color: var(--hydre-brass);
+    background-color: hsl(var(--background));
+    color: var(--hydre-brass-light);
+}

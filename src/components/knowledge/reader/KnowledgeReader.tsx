@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { richTextExtensions } from "@/components/editor/rich-text-extensions";
 import { API_URL } from "@/lib/api";
 import { READING_PAGE_CLASS } from "@/components/reading/reading-classes";
+import { getKnowledgeEntry, pickRemembered, rememberKnowledgeEntry } from "@/lib/section-memory";
 
 const API = API_URL;
 
@@ -47,12 +48,17 @@ export function KnowledgeReader({ gameId, type }: Props) {
                 if (res.data.success) {
                     const list: EntrySummary[] = res.data.entries || [];
                     setEntries(list);
-                    if (list.length > 0) setCurrentEntryId(list[0]._id);
+                    // Reprend la dernière entrée consultée, sinon la première
+                    setCurrentEntryId(pickRemembered(list, getKnowledgeEntry(gameId, type), list[0]?._id));
                 }
             })
             .catch((err) => console.error("Erreur chargement:", err))
             .finally(() => setLoading(false));
     }, [gameId, type]);
+
+    useEffect(() => {
+        if (currentEntryId) rememberKnowledgeEntry(gameId, type, currentEntryId);
+    }, [gameId, type, currentEntryId]);
 
     useEffect(() => {
         if (!currentEntryId || !editor) return;

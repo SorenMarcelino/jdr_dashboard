@@ -8,6 +8,7 @@ import { useTranslations, useFormatter } from "next-intl";
 import { SortableList } from "@/components/ui/sortable-list";
 import { SortableItem } from "@/components/ui/sortable-item";
 import { API_URL } from "@/lib/api";
+import { forgetScenario } from "@/lib/section-memory";
 
 const API = API_URL;
 
@@ -109,6 +110,7 @@ export function ScenarioList({ gameId }: Props) {
                 withCredentials: true,
             });
             setScenarios((prev) => prev.filter((s) => s._id !== scenarioId));
+            forgetScenario(gameId, scenarioId);
         } catch (err) {
             console.error("Erreur suppression:", err);
         }

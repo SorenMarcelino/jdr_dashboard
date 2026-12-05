@@ -11,12 +11,20 @@ import { ScenarioReader } from "./reader/ScenarioReader";
 import { ScenarioGraph } from "./graph/ScenarioGraph";
 import { NpcManager } from "./editor/npc-manager";
 import { Breadcrumb } from "@/components/breadcrumb";
+import { SectionTabs } from "@/components/section-tabs";
 import { resolveSystemId } from "@/lib/system-id";
 import { getGameTheme } from "@/config/gameThemes";
 import { useGameTheme } from "@/hooks/use-game-theme";
 import { API_URL } from "@/lib/api";
 import { ReadingSettingsMenu } from "@/components/reading/reading-settings-menu";
 import { useApplyReadingPreferences } from "@/hooks/use-reading-preferences";
+import {
+    forgetScenario,
+    getScenarioPage,
+    pickRemembered,
+    rememberScenario,
+    rememberScenarioPage,
+} from "@/lib/section-memory";
 
 const API = API_URL;
 
@@ -28,7 +36,7 @@ type Props = {
 };
 
 function WorkspaceContent({ gameId, scenarioId, gameName }: Props) {
-    const { scenario, setScenario, setPages, navigateToPage, mode, setMode } = useScenario();
+    const { scenario, setScenario, setPages, navigateToPage, currentPageId, mode, setMode } = useScenario();
     const t = useTranslations("scenario.workspace");
     const tb = useTranslations("breadcrumb");
     const [loading, setLoading] = useState(true);
@@ -44,6 +52,8 @@ function WorkspaceContent({ gameId, scenarioId, gameName }: Props) {
         ])
             .then(([scenarioRes, gamesRes]) => {
                 if (scenarioRes.data.success) {
+                    // Dernier scénario ouvert : l'onglet Scénarios y ramène
+                    rememberScenario(gameId, scenarioId);
                     setScenario({
                         _id: scenarioRes.data.scenario._id,
                         title: scenarioRes.data.scenario.title,
@@ -60,7 +70,13 @@ function WorkspaceContent({ gameId, scenarioId, gameName }: Props) {
                             tags: p.tags || [],
                         }))
                     );
-                    const entryId = scenarioRes.data.scenario.entryPageId || scenarioRes.data.pages?.[0]?._id;
+                    // Reprend la dernière page lue, sinon la page d'entrée
+                    const pages: { _id: string }[] = scenarioRes.data.pages || [];
+                    const entryId = pickRemembered(
+                        pages,
+                        getScenarioPage(gameId, scenarioId),
+                        scenarioRes.data.scenario.entryPageId || pages[0]?._id
+                    );
                     if (entryId) navigateToPage(entryId);
                 }
                 if (gamesRes.data.success) {
@@ -68,9 +84,19 @@ function WorkspaceContent({ gameId, scenarioId, gameName }: Props) {
                     if (game) setSystemId(resolveSystemId(game.characterSheet));
                 }
             })
-            .catch((err) => console.error("Erreur chargement scénario:", err))
+            .catch((err) => {
+                console.error("Erreur chargement scénario:", err);
+                // Supprimé ou inaccessible : l'onglet Scénarios ne doit plus y mener
+                if (axios.isAxiosError(err) && (err.response?.status === 404 || err.response?.status === 403)) {
+                    forgetScenario(gameId, scenarioId);
+                }
+            })
             .finally(() => setLoading(false));
     }, [gameId, scenarioId, setScenario, setPages, navigateToPage]);
+
+    useEffect(() => {
+        if (currentPageId) rememberScenarioPage(gameId, scenarioId, currentPageId);
+    }, [gameId, scenarioId, currentPageId]);
 
     // Thème visuel propre au système de jeu (posé sur <html> le temps de l'édition)
     useGameTheme(getGameTheme(systemId));
@@ -78,14 +104,18 @@ function WorkspaceContent({ gameId, scenarioId, gameName }: Props) {
     useApplyReadingPreferences();
 
     const breadcrumb = (
-        <Breadcrumb
-            items={[
-                { label: tb("myGames"), href: "/user" },
-                { label: gameName, href: `/game/${gameId}` },
-                { label: tb("scenarios"), href: `/game/${gameId}/scenario` },
-                ...(loading || scenario ? [{ label: scenario?.title }] : []),
-            ]}
-        />
+        <>
+            <Breadcrumb
+                items={[
+                    { label: tb("myGames"), href: "/user" },
+                    { label: gameName, href: `/game/${gameId}` },
+                    { label: tb("scenarios"), href: `/game/${gameId}/scenario` },
+                    ...(loading || scenario ? [{ label: scenario?.title }] : []),
+                ]}
+            />
+            {/* Les scénarios sont réservés au MJ (le serveur refuse les joueurs) */}
+            <SectionTabs gameId={gameId} current="scenarios" isMJ />
+        </>
     );
 
     if (loading) {

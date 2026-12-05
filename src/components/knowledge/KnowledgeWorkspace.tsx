@@ -6,6 +6,7 @@ import axios from "axios";
 import { useTranslations } from "next-intl";
 import { Navbar, type NavbarGame } from "@/components/navbar";
 import { Breadcrumb } from "@/components/breadcrumb";
+import { SectionTabs } from "@/components/section-tabs";
 import { KnowledgeProvider, useKnowledge } from "@/contexts/KnowledgeContext";
 import { KnowledgeSidebar } from "./sidebar/KnowledgeSidebar";
 import { KnowledgeEditor } from "./editor/KnowledgeEditor";
@@ -15,6 +16,7 @@ import { useGameTheme } from "@/hooks/use-game-theme";
 import { API_URL } from "@/lib/api";
 import { ReadingSettingsMenu } from "@/components/reading/reading-settings-menu";
 import { useApplyReadingPreferences } from "@/hooks/use-reading-preferences";
+import { getKnowledgeEntry, pickRemembered, rememberKnowledgeEntry } from "@/lib/section-memory";
 
 const API = API_URL;
 
@@ -24,7 +26,7 @@ type Props = {
 };
 
 function MJWorkspaceContent({ gameId, type }: Props) {
-    const { setEntries, selectEntry } = useKnowledge();
+    const { setEntries, selectEntry, currentEntryId } = useKnowledge();
     const [loading, setLoading] = useState(true);
     const t = useTranslations(`knowledge.${type}`);
 
@@ -46,12 +48,18 @@ function MJWorkspaceContent({ gameId, type }: Props) {
                             order: e.order,
                         }))
                     );
-                    if (list.length > 0) selectEntry(list[0]._id);
+                    // Reprend la dernière entrée consultée, sinon la première
+                    const initial = pickRemembered(list, getKnowledgeEntry(gameId, type), list[0]?._id);
+                    if (initial) selectEntry(initial);
                 }
             })
             .catch((err) => console.error("Erreur chargement entrées:", err))
             .finally(() => setLoading(false));
     }, [gameId, type, setEntries, selectEntry]);
+
+    useEffect(() => {
+        if (currentEntryId) rememberKnowledgeEntry(gameId, type, currentEntryId);
+    }, [gameId, type, currentEntryId]);
 
     if (loading) {
         return (
@@ -107,6 +115,7 @@ export function KnowledgeWorkspace({ gameId, type }: Props) {
                 ]}
                 actions={<ReadingSettingsMenu />}
             />
+            <SectionTabs gameId={gameId} current={type === "rule" ? "rules" : "lore"} isMJ={isMJ} />
             <div className="flex-1 flex min-h-0">
                 {isMJ === null ? (
                     <div className="flex-1 flex items-center justify-center text-muted-foreground">

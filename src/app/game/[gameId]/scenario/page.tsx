@@ -7,6 +7,7 @@ import axios from "axios";
 import { useTranslations } from "next-intl";
 import { Navbar, type NavbarGame } from "@/components/navbar";
 import { Breadcrumb } from "@/components/breadcrumb";
+import { SectionTabs } from "@/components/section-tabs";
 import { ScenarioList } from "@/components/scenario/ScenarioList";
 import { getGameTheme } from "@/config/gameThemes";
 import { useGameTheme } from "@/hooks/use-game-theme";
@@ -46,6 +47,8 @@ export default function ScenarioListPage({ params }: { params: Promise<{ gameId:
                     { label: tb("scenarios") },
                 ]}
             />
+            {/* Liste réservée au MJ (le serveur refuse les joueurs) */}
+            <SectionTabs gameId={gameId} current="scenarios" isMJ />
             <main className="flex-1 py-4">
                 <ScenarioList gameId={gameId} />
             </main>

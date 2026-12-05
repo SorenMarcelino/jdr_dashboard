@@ -283,3 +283,17 @@ body[data-game-theme="magnus_archives"] {
     color: var(--archives-signal);
     font-weight: 700;
 }
+
+/* Onglets de section : intercalaires en capitales étroites, fil vert */
+[data-game-theme="magnus_archives"] .app-section-tabs__tab {
+    font-family: var(--archives-font-label);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+[data-game-theme="magnus_archives"] .app-section-tabs__tab[aria-current="page"] {
+    border-color: var(--archives-thread);
+    color: var(--archives-signal);
+    font-weight: 700;
+}
