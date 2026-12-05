@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { getGameThemeColorScheme } from "@/config/gameThemes";
 import { useSetForcedTheme } from "@/components/providers";
 
@@ -11,12 +11,15 @@ import { useSetForcedTheme } from "@/components/providers";
  *
  * Passer `null` ne pose aucun attribut (palette par défaut de l'app).
  * L'attribut est retiré au démontage / changement de thème.
+ *
+ * Effets de mise en page (avant que le navigateur peigne) : le thème est en
+ * place dès le premier affichage, sans flash de la palette par défaut.
  */
 export function useGameTheme(theme: string | null) {
     const setForcedTheme = useSetForcedTheme();
     const colorScheme = getGameThemeColorScheme(theme);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!theme) return;
         const root = document.documentElement;
         root.setAttribute("data-game-theme", theme);
@@ -25,7 +28,7 @@ export function useGameTheme(theme: string | null) {
         };
     }, [theme]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!colorScheme) return;
         setForcedTheme(colorScheme);
         return () => setForcedTheme(undefined);

@@ -1,15 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import axios from "axios";
 import { X } from "lucide-react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import { useTranslations } from "next-intl";
 import { richTextExtensions } from "@/components/editor/rich-text-extensions";
-import { API_URL } from "@/lib/api";
 import { READING_PREVIEW_CLASS } from "@/components/reading/reading-classes";
-
-const API = API_URL;
+import { useKnowledgeEntry } from "@/lib/game-data";
+import { useEditorDocument } from "@/hooks/use-editor-document";
 
 type Props = {
     gameId: string;
@@ -19,9 +16,6 @@ type Props = {
 };
 
 export function KnowledgeEntryPreviewPopover({ gameId, entryId, title, onClose }: Props) {
-    const [entryTitle, setEntryTitle] = useState<string | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [notFound, setNotFound] = useState(false);
     const t = useTranslations("knowledge.popover");
 
     const editor = useEditor({
@@ -33,22 +27,12 @@ export function KnowledgeEntryPreviewPopover({ gameId, entryId, title, onClose }
         },
     });
 
-    useEffect(() => {
-        axios
-            .get(`${API}/games/${gameId}/knowledge-entries/${entryId}`, { withCredentials: true })
-            .then((res) => {
-                if (res.data.success && res.data.entry) {
-                    setEntryTitle(res.data.entry.title);
-                    if (editor && res.data.entry.content?.type === "doc") {
-                        editor.commands.setContent(res.data.entry.content);
-                    }
-                } else {
-                    setNotFound(true);
-                }
-            })
-            .catch(() => setNotFound(true))
-            .finally(() => setLoading(false));
-    }, [gameId, entryId, editor]);
+    // Même cache que la page Règles/Lore : déjà consultée, l'entrée s'affiche tout de suite.
+    const { data: entry, error } = useKnowledgeEntry(gameId, entryId);
+    useEditorDocument({ editor, docId: entryId, data: entry, getContent: (e) => e.content });
+    const loading = !entry && !error;
+    const notFound = Boolean(error);
+    const entryTitle = entry?.title;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onClose}>

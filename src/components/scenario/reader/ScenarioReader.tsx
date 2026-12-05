@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useRef, useState, useCallback } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
-import axios from "axios";
 import { richTextExtensions } from "@/components/editor/rich-text-extensions";
 import { useTranslations } from "next-intl";
 import { useScenario } from "@/contexts/ScenarioContext";
@@ -15,10 +14,10 @@ import { PageOutline } from "../editor/PageOutline";
 import { AnnotationTooltip } from "./AnnotationTooltip";
 import { NpcSheetPopover } from "./NpcSheetPopover";
 import { KnowledgeEntryPreviewPopover } from "./KnowledgeEntryPreviewPopover";
-import { API_URL } from "@/lib/api";
+import { useScenarioPage } from "@/lib/game-data";
+import { useEditorDocument } from "@/hooks/use-editor-document";
+import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import { READING_HEADER_CLASS, READING_PAGE_CLASS } from "@/components/reading/reading-classes";
-
-const API = API_URL;
 
 type Props = {
     gameId: string;
@@ -43,7 +42,6 @@ type KnowledgePopoverState = {
 
 export function ScenarioReader({ gameId, scenarioId }: Props) {
     const { currentPageId, navigateToPage } = useScenario();
-    const [pageTitle, setPageTitle] = useState("");
     const [tooltip, setTooltip] = useState<TooltipState>(null);
     const [npcPopover, setNpcPopover] = useState<NpcPopoverState>(null);
     const [knowledgePopover, setKnowledgePopover] = useState<KnowledgePopoverState>(null);
@@ -61,25 +59,19 @@ export function ScenarioReader({ gameId, scenarioId }: Props) {
         },
     });
 
-    // Charger la page courante
-    useEffect(() => {
-        if (!currentPageId || !editor) return;
-        axios
-            .get(`${API}/games/${gameId}/scenarios/${scenarioId}/pages/${currentPageId}`, {
-                withCredentials: true,
-            })
-            .then((res) => {
-                if (res.data.success && res.data.page) {
-                    setPageTitle(res.data.page.title);
-                    if (res.data.page.content?.type === "doc") {
-                        editor.commands.setContent(res.data.page.content);
-                    } else {
-                        editor.commands.clearContent();
-                    }
-                }
-            })
-            .catch((err) => console.error("Erreur chargement:", err));
-    }, [currentPageId, editor, gameId, scenarioId]);
+    // Page courante (cache SWR, partagé avec l'édition) et position de
+    // lecture retenue par page.
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const { data: page } = useScenarioPage(gameId, scenarioId, currentPageId);
+    const shownId = useEditorDocument({
+        editor,
+        docId: currentPageId,
+        data: page?._id === currentPageId ? page : undefined,
+        getContent: (p) => p.content,
+        scrollRef,
+    });
+    useScrollMemory(scrollRef, gameId, shownId ? `scenario:${shownId}` : null, shownId !== null);
+    const pageTitle = page?._id === currentPageId ? page.title : "";
 
     // Gestion des clics et survols sur les annotations
     const handleEditorClick = useCallback(
@@ -170,6 +162,7 @@ export function ScenarioReader({ gameId, scenarioId }: Props) {
             </div>
             <div className="flex-1 flex min-h-0">
                 <div
+                    ref={scrollRef}
                     className="flex-1 overflow-y-auto"
                     onClick={handleEditorClick}
                     onMouseOver={handleEditorMouseOver}

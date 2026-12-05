@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,8 @@ type Props = {
     current: GameSection;
     /** null tant que le rôle n'est pas connu : l'onglet Scénarios (MJ) attend. */
     isMJ: boolean | null;
+    /** Contenu affiché à droite des onglets (ex : Scène en cours). */
+    actions?: ReactNode;
 };
 
 /**
@@ -25,11 +27,13 @@ type Props = {
  * `app-section-tabs` et `app-section-tabs__tab` (`[aria-current="page"]`
  * pour l'onglet courant).
  */
-export function SectionTabs({ gameId, current, isMJ }: Props) {
+export function SectionTabs({ gameId, current, isMJ, actions }: Props) {
     const t = useTranslations("sectionTabs");
-    // Lu après le montage : le localStorage n'existe pas au rendu serveur.
+    // Lu après le montage (le localStorage n'existe pas au rendu serveur), et
+    // relu à chaque changement de section : la barre reste montée dans la
+    // coquille de partie, le dernier scénario ouvert a pu changer.
     const [lastScenario, setLastScenario] = useState<string | null>(null);
-    useEffect(() => setLastScenario(getLastScenario(gameId)), [gameId]);
+    useEffect(() => setLastScenario(getLastScenario(gameId)), [gameId, current]);
 
     const base = `/game/${gameId}`;
     // Depuis un scénario, l'onglet courant ramène à la liste.
@@ -66,6 +70,7 @@ export function SectionTabs({ gameId, current, isMJ }: Props) {
                     </Link>
                 );
             })}
+            {actions && <div className="ml-auto flex min-w-0 shrink-0 items-center self-center pl-4">{actions}</div>}
         </nav>
     );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import { Plus, BookText, Trash2, Search, FileStack } from "lucide-react";
@@ -9,18 +9,9 @@ import { SortableList } from "@/components/ui/sortable-list";
 import { SortableItem } from "@/components/ui/sortable-item";
 import { API_URL } from "@/lib/api";
 import { forgetScenario } from "@/lib/section-memory";
+import { useScenarios, type ScenarioSummary as Scenario } from "@/lib/game-data";
 
 const API = API_URL;
-
-type Scenario = {
-    _id: string;
-    title: string;
-    description: string;
-    order: number;
-    createdAt: string;
-    updatedAt: string;
-    pageCount: number;
-};
 
 type SortMode = "manual" | "name" | "updatedAt";
 
@@ -30,24 +21,18 @@ type Props = {
 
 export function ScenarioList({ gameId }: Props) {
     const router = useRouter();
-    const [scenarios, setScenarios] = useState<Scenario[]>([]);
-    const [loading, setLoading] = useState(true);
+    // Liste en cache (SWR) : affichée tout de suite au retour, puis rafraîchie.
+    const { data, error, mutate } = useScenarios(gameId);
+    const scenarios = useMemo(() => data ?? [], [data]);
+    const loading = !data && !error;
+    const setScenarios = (update: (prev: Scenario[]) => Scenario[]) =>
+        void mutate((prev) => update(prev ?? []), { revalidate: false });
     const [creating, setCreating] = useState(false);
     const [newTitle, setNewTitle] = useState("");
     const [search, setSearch] = useState("");
     const [sortMode, setSortMode] = useState<SortMode>("manual");
     const t = useTranslations("scenario.list");
     const format = useFormatter();
-
-    useEffect(() => {
-        axios
-            .get(`${API}/games/${gameId}/scenarios`, { withCredentials: true })
-            .then((res) => {
-                if (res.data.success) setScenarios(res.data.scenarios);
-            })
-            .catch((err) => console.error("Erreur:", err))
-            .finally(() => setLoading(false));
-    }, [gameId]);
 
     const visible = useMemo(() => {
         const filtered = scenarios.filter(
@@ -96,6 +81,8 @@ export function ScenarioList({ gameId }: Props) {
                 { withCredentials: true }
             );
             if (res.data.success) {
+                // La liste en cache inclura le nouveau scénario au retour.
+                void mutate();
                 router.push(`/game/${gameId}/scenario/${res.data.scenario._id}`);
             }
         } catch (err) {

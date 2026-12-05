@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import Placeholder from "@tiptap/extension-placeholder";
 import axios from "axios";
+import { useSWRConfig } from "swr";
 import { useTranslations, useFormatter } from "next-intl";
 import { useKnowledge } from "@/contexts/KnowledgeContext";
 import { Switch } from "@/components/ui/switch";
@@ -12,25 +13,75 @@ import { CategoryField } from "../CategoryField";
 import { RichTextToolbar } from "@/components/editor/rich-text-toolbar";
 import { richTextExtensions } from "@/components/editor/rich-text-extensions";
 import { API_URL } from "@/lib/api";
+import { gameKeys, useKnowledgeEntry, type KnowledgeEntryDoc, type RichContent } from "@/lib/game-data";
+import { useDebouncedSave } from "@/hooks/use-debounced-save";
+import { useEditorDocument } from "@/hooks/use-editor-document";
+import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import { READING_HEADER_CLASS, READING_PAGE_CLASS } from "@/components/reading/reading-classes";
 
 const API = API_URL;
 
 type Props = {
     gameId: string;
+    type: "rule" | "lore";
 };
 
-export function KnowledgeEditor({ gameId }: Props) {
+type EntryPatch = {
+    title: string;
+    category: string;
+    content: RichContent;
+    visibleToPlayers: boolean;
+};
+
+export function KnowledgeEditor({ gameId, type }: Props) {
     const { currentEntryId, entries, updateEntryMeta } = useKnowledge();
+    const { mutate } = useSWRConfig();
     const [saving, setSaving] = useState(false);
     const [lastSaved, setLastSaved] = useState<Date | null>(null);
     const [title, setTitle] = useState("");
     const [category, setCategory] = useState("");
     const [visibleToPlayers, setVisibleToPlayers] = useState(false);
-    const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const initialLoadRef = useRef(false);
+    // Entrée affichée dans l'éditeur : c'est elle que modifie la saisie, même
+    // si une autre vient d'être sélectionnée et n'est pas encore chargée.
+    const shownIdRef = useRef<string | null>(null);
+    // Saisie depuis l'affichage de l'entrée : la version rafraîchie du serveur
+    // ne l'écrase pas.
+    const dirtyRef = useRef(false);
+    // Laisse passer les transactions de mise en forme qui suivent le
+    // chargement du contenu sans les prendre pour une saisie.
+    const readyRef = useRef(false);
+    const readyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const scrollRef = useRef<HTMLDivElement>(null);
     const t = useTranslations("knowledge.editor");
     const format = useFormatter();
+
+    const save = useCallback(
+        async (entryId: string, patch: Partial<EntryPatch>) => {
+            // Cache mis à jour dès l'envoi : la prochaine visite (ou l'aperçu
+            // depuis un scénario) affiche ce qui vient d'être saisi.
+            void mutate(
+                gameKeys.knowledgeEntry(gameId, entryId),
+                (prev?: KnowledgeEntryDoc) => (prev ? { ...prev, ...patch } : prev),
+                { revalidate: false }
+            );
+            setSaving(true);
+            try {
+                await axios.put(`${API}/games/${gameId}/knowledge-entries/${entryId}`, patch, {
+                    withCredentials: true,
+                });
+                setLastSaved(new Date());
+            } catch (err) {
+                console.error("Erreur sauvegarde:", err);
+            } finally {
+                setSaving(false);
+            }
+        },
+        [gameId, mutate]
+    );
+
+    // Titre, catégorie et contenu regroupés en un envoi ; ce qui attend part
+    // tout de suite au changement d'entrée ou de page.
+    const { schedule } = useDebouncedSave<EntryPatch>(save);
 
     const editor = useEditor({
         immediatelyRender: false,
@@ -44,97 +95,76 @@ export function KnowledgeEditor({ gameId }: Props) {
             },
         },
         onUpdate: ({ editor: ed }) => {
-            if (!initialLoadRef.current) return;
-            if (debounceRef.current) clearTimeout(debounceRef.current);
-            debounceRef.current = setTimeout(() => {
-                saveField({ content: ed.getJSON() });
-            }, 1500);
+            const entryId = shownIdRef.current;
+            if (!readyRef.current || !entryId) return;
+            dirtyRef.current = true;
+            schedule(entryId, { content: ed.getJSON() });
         },
     });
 
-    const saveField = useCallback(
-        async (patch: Record<string, unknown>) => {
-            if (!currentEntryId) return;
-            setSaving(true);
-            try {
-                await axios.put(
-                    `${API}/games/${gameId}/knowledge-entries/${currentEntryId}`,
-                    patch,
-                    { withCredentials: true }
-                );
-                setLastSaved(new Date());
-            } catch (err) {
-                console.error("Erreur sauvegarde:", err);
-            } finally {
-                setSaving(false);
-            }
-        },
-        [gameId, currentEntryId]
-    );
-
     useEffect(() => {
         return () => {
-            if (debounceRef.current) clearTimeout(debounceRef.current);
+            if (readyTimerRef.current) clearTimeout(readyTimerRef.current);
         };
     }, []);
 
-    useEffect(() => {
-        if (!currentEntryId || !editor) return;
-        initialLoadRef.current = false;
+    const { data: entry } = useKnowledgeEntry(gameId, currentEntryId);
+    const shownId = useEditorDocument({
+        editor,
+        docId: currentEntryId,
+        data: entry?._id === currentEntryId ? entry : undefined,
+        getContent: (e) => e.content,
+        isPristine: () => !dirtyRef.current,
+        scrollRef,
+        onApply: (e, isNewDoc) => {
+            if (!isNewDoc) return;
+            shownIdRef.current = e._id;
+            dirtyRef.current = false;
+            setTitle(e.title);
+            setCategory(e.category);
+            setVisibleToPlayers(e.visibleToPlayers);
+            readyRef.current = false;
+            if (readyTimerRef.current) clearTimeout(readyTimerRef.current);
+            readyTimerRef.current = setTimeout(() => {
+                readyRef.current = true;
+            }, 50);
+        },
+    });
 
-        axios
-            .get(`${API}/games/${gameId}/knowledge-entries/${currentEntryId}`, {
-                withCredentials: true,
-            })
-            .then((res) => {
-                if (res.data.success && res.data.entry) {
-                    const entry = res.data.entry;
-                    setTitle(entry.title);
-                    setCategory(entry.category || "");
-                    setVisibleToPlayers(entry.visibleToPlayers);
-                    if (entry.content && entry.content.type === "doc") {
-                        editor.commands.setContent(entry.content);
-                    } else {
-                        editor.commands.clearContent();
-                    }
-                    setTimeout(() => {
-                        initialLoadRef.current = true;
-                    }, 50);
-                }
-            })
-            .catch((err) => console.error("Erreur chargement entrée:", err));
-    }, [currentEntryId, editor, gameId]);
+    // Position de lecture retenue par entrée (partagée avec la lecture joueur).
+    useScrollMemory(scrollRef, gameId, shownId ? `${type}:${shownId}` : null, shownId !== null);
 
     const handleTitleChange = useCallback(
         (newTitle: string) => {
             setTitle(newTitle);
-            if (!currentEntryId) return;
-            updateEntryMeta(currentEntryId, { title: newTitle });
-            if (debounceRef.current) clearTimeout(debounceRef.current);
-            debounceRef.current = setTimeout(() => saveField({ title: newTitle }), 1500);
+            const entryId = shownIdRef.current;
+            if (!entryId) return;
+            updateEntryMeta(entryId, { title: newTitle });
+            schedule(entryId, { title: newTitle });
         },
-        [currentEntryId, saveField, updateEntryMeta]
+        [schedule, updateEntryMeta]
     );
 
     const handleCategoryChange = useCallback(
         (newCategory: string) => {
             setCategory(newCategory);
-            if (!currentEntryId) return;
-            updateEntryMeta(currentEntryId, { category: newCategory });
-            if (debounceRef.current) clearTimeout(debounceRef.current);
-            debounceRef.current = setTimeout(() => saveField({ category: newCategory }), 1500);
+            const entryId = shownIdRef.current;
+            if (!entryId) return;
+            updateEntryMeta(entryId, { category: newCategory });
+            schedule(entryId, { category: newCategory });
         },
-        [currentEntryId, saveField, updateEntryMeta]
+        [schedule, updateEntryMeta]
     );
 
     const handleVisibilityChange = useCallback(
         (checked: boolean) => {
             setVisibleToPlayers(checked);
-            if (!currentEntryId) return;
-            updateEntryMeta(currentEntryId, { visibleToPlayers: checked });
-            saveField({ visibleToPlayers: checked });
+            const entryId = shownIdRef.current;
+            if (!entryId) return;
+            updateEntryMeta(entryId, { visibleToPlayers: checked });
+            void save(entryId, { visibleToPlayers: checked });
         },
-        [currentEntryId, saveField, updateEntryMeta]
+        [save, updateEntryMeta]
     );
 
     const categorySuggestions = Array.from(
@@ -171,7 +201,7 @@ export function KnowledgeEditor({ gameId }: Props) {
 
             <RichTextToolbar editor={editor} />
 
-            <div className="flex-1 overflow-y-auto">
+            <div ref={scrollRef} className="flex-1 overflow-y-auto">
                 <EditorContent editor={editor} />
             </div>
 

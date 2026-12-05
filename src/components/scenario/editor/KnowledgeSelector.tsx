@@ -1,18 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import axios from "axios";
+import { useState } from "react";
 import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { API_URL } from "@/lib/api";
-
-const API = API_URL;
-
-type EntrySummary = {
-    _id: string;
-    title: string;
-    category: string;
-};
+import { useKnowledgeList, type KnowledgeEntrySummary as EntrySummary } from "@/lib/game-data";
 
 type Props = {
     gameId: string;
@@ -22,23 +13,12 @@ type Props = {
 };
 
 export function KnowledgeSelector({ gameId, entryType, onSelect, onClose }: Props) {
-    const [entries, setEntries] = useState<EntrySummary[]>([]);
     const [search, setSearch] = useState("");
-    const [loading, setLoading] = useState(true);
     const t = useTranslations("knowledge.selector");
-
-    useEffect(() => {
-        axios
-            .get(`${API}/games/${gameId}/knowledge-entries`, {
-                params: { type: entryType },
-                withCredentials: true,
-            })
-            .then((res) => {
-                if (res.data.success) setEntries(res.data.entries || []);
-            })
-            .catch(() => {})
-            .finally(() => setLoading(false));
-    }, [gameId, entryType]);
+    // Même cache que la page Règles/Lore : la liste s'affiche tout de suite.
+    const { data, error } = useKnowledgeList(gameId, entryType);
+    const entries = data ?? [];
+    const loading = !data && !error;
 
     const filtered = entries.filter((e) =>
         e.title.toLowerCase().includes(search.toLowerCase())

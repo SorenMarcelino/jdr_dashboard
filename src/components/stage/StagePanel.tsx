@@ -2,12 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import {
-    useSocket,
-    type StageState,
-    type StageMediaKind,
-    type StageControlAction,
-} from "@/contexts/SocketContext";
+import { useSocket, type StageMediaKind, type StageControlAction } from "@/contexts/SocketContext";
+import { useStage } from "@/components/game-shell/stage-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ImageRenderer } from "./renderers/ImageRenderer";
@@ -113,51 +109,19 @@ function MjPlaybackControls({
 // Widget « Scène » : le MJ diffuse un média par URL (image, audio, vidéo,
 // modèle 3D) à tous les membres de la partie ; les joueurs le reçoivent en
 // lecture seule (le 3D reste manipulable localement).
+//
+// L'état de la Scène et le lecteur audio/vidéo sont tenus par la coquille de
+// partie (StageProvider) : la lecture continue quand on quitte le plateau.
 export function StagePanel({ gameId, isMJ }: Props) {
-    const { connected, joinGame, setStage, clearStage, controlStage, onStageUpdate, onStageControl } =
-        useSocket();
-    const [stage, setStageState] = useState<StageState | null>(null);
+    const { setStage, clearStage, controlStage } = useSocket();
+    const { stage, playback, player } = useStage();
     const [url, setUrl] = useState("");
     const [title, setTitle] = useState("");
     const [kindChoice, setKindChoice] = useState<StageMediaKind | "auto">("auto");
-    const [mediaEl, setMediaEl] = useState<HTMLMediaElement | null>(null);
     const t = useTranslations("stage");
 
     const detectedKind = useMemo(() => detectKind(url), [url]);
     const effectiveKind = kindChoice === "auto" ? detectedKind : kindChoice;
-
-    // Rejoint la room (idempotent, ChatPanel la rejoint aussi) : garantit de
-    // recevoir le stage:update de late-join même si ce widget est seul monté.
-    useEffect(() => {
-        if (!connected) return;
-        joinGame(gameId);
-    }, [connected, gameId, joinGame]);
-
-    useEffect(() => {
-        const unsubUpdate = onStageUpdate((state) => {
-            if (state.gameId !== gameId) return;
-            setStageState(state);
-        });
-        const unsubControl = onStageControl((control) => {
-            if (control.gameId !== gameId) return;
-            setStageState((prev) =>
-                prev?.media
-                    ? {
-                          ...prev,
-                          playback: {
-                              playing: control.playing,
-                              positionSec: control.positionSec,
-                              updatedAtServerMs: control.serverTimeMs,
-                          },
-                      }
-                    : prev
-            );
-        });
-        return () => {
-            unsubUpdate();
-            unsubControl();
-        };
-    }, [gameId, onStageUpdate, onStageControl]);
 
     const handleBroadcast = () => {
         if (!url.trim() || !effectiveKind) return;
@@ -165,7 +129,6 @@ export function StagePanel({ gameId, isMJ }: Props) {
     };
 
     const media = stage?.media ?? null;
-    const playback = stage?.playback ?? { playing: false, positionSec: 0, updatedAtServerMs: 0 };
     const isPlayable = media?.kind === "audio" || media?.kind === "video";
 
     return (
@@ -229,19 +192,9 @@ export function StagePanel({ gameId, isMJ }: Props) {
                 ) : media.kind === "image" ? (
                     <ImageRenderer url={media.url} title={media.title} />
                 ) : media.kind === "audio" ? (
-                    <AudioRenderer
-                        url={media.url}
-                        title={media.title}
-                        playback={playback}
-                        onMediaEl={isMJ ? setMediaEl : undefined}
-                    />
+                    <AudioRenderer url={media.url} title={media.title} />
                 ) : media.kind === "video" ? (
-                    <VideoRenderer
-                        url={media.url}
-                        title={media.title}
-                        playback={playback}
-                        onMediaEl={isMJ ? setMediaEl : undefined}
-                    />
+                    <VideoRenderer />
                 ) : (
                     <ModelRenderer url={media.url} title={media.title} />
                 )}
@@ -251,7 +204,7 @@ export function StagePanel({ gameId, isMJ }: Props) {
             {isMJ && isPlayable && (
                 <MjPlaybackControls
                     playing={playback.playing}
-                    mediaEl={mediaEl}
+                    mediaEl={player?.el ?? null}
                     onControl={(action, positionSec) => controlStage(gameId, action, positionSec)}
                 />
             )}

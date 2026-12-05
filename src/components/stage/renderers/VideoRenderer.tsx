@@ -1,39 +1,22 @@
 "use client";
 
-import { useRef } from "react";
 import { useTranslations } from "next-intl";
-import { useMediaSync, type StagePlayback } from "./useMediaSync";
+import { useStage } from "@/components/game-shell/stage-context";
 
-type Props = {
-    url: string;
-    title: string;
-    playback: StagePlayback;
-    onMediaEl?: (el: HTMLMediaElement | null) => void;
-};
-
-// Lecteur vidéo (fichiers directs mp4/webm) piloté par le serveur : pas de
-// contrôles natifs, la lecture est commandée par les events stage:control.
-export function VideoRenderer({ url, title, playback, onMediaEl }: Props) {
-    const videoRef = useRef<HTMLVideoElement | null>(null);
-    const { blocked, retry } = useMediaSync(videoRef, playback);
+// Emplacement de la vidéo diffusée. L'élément <video> est tenu par la
+// coquille de partie (StageProvider) et déplacé ici le temps que le widget
+// est affiché : quitter le plateau ne coupe pas la lecture (le son continue).
+// Lecture commandée par le MJ, pas de contrôles natifs.
+export function VideoRenderer() {
+    const { player, videoSlotRef } = useStage();
     const t = useTranslations("stage");
 
     return (
         <div className="relative h-full w-full flex items-center justify-center bg-muted">
-            <video
-                ref={(el) => {
-                    videoRef.current = el;
-                    onMediaEl?.(el);
-                }}
-                src={url}
-                preload="auto"
-                playsInline
-                className="max-h-full max-w-full object-contain"
-                aria-label={title || t("videoAria")}
-            />
-            {blocked && (
+            <div ref={videoSlotRef} className="h-full w-full" />
+            {player?.blocked && (
                 <button
-                    onClick={retry}
+                    onClick={player.retry}
                     className="absolute inset-0 m-auto h-fit w-fit px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90"
                 >
                     {t("playVideo")}

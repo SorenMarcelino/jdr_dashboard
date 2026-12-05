@@ -1,26 +1,16 @@
 "use client";
 
 import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
+import { useScenarioDetail, type PageSummary, type ScenarioData } from "@/lib/game-data";
 
-export type PageSummary = {
-    _id: string;
-    title: string;
-    order: number;
-    tags: string[];
-};
-
-export type ScenarioData = {
-    _id: string;
-    title: string;
-    description: string;
-    entryPageId: string | null;
-    currentPageId: string | null;
-    gameId: string;
-};
+export type { PageSummary, ScenarioData } from "@/lib/game-data";
 
 type ScenarioContextType = {
     scenario: ScenarioData | null;
-    setScenario: (s: ScenarioData | null) => void;
+    /** true tant que le scénario n'a jamais été chargé (rien en cache, pas d'erreur). */
+    loading: boolean;
+    /** Erreur de chargement (scénario supprimé, accès refusé…). */
+    error: unknown;
     pages: PageSummary[];
     setPages: (p: PageSummary[]) => void;
     currentPageId: string | null;
@@ -35,9 +25,25 @@ type ScenarioContextType = {
 
 const ScenarioContext = createContext<ScenarioContextType | null>(null);
 
-export function ScenarioProvider({ children }: { children: ReactNode }) {
-    const [scenario, setScenario] = useState<ScenarioData | null>(null);
-    const [pages, setPages] = useState<PageSummary[]>([]);
+const NO_PAGES: PageSummary[] = [];
+const LOCAL = { revalidate: false } as const;
+
+/**
+ * Scénario ouvert et sommaire de ses pages. Ils vivent dans le cache SWR
+ * (src/lib/game-data.ts, même clé que le fil d'Ariane de la coquille) :
+ * chaque modification du sommaire le met à jour, et revenir sur le scénario
+ * l'affiche tout de suite.
+ */
+export function ScenarioProvider({
+    gameId,
+    scenarioId,
+    children,
+}: {
+    gameId: string;
+    scenarioId: string;
+    children: ReactNode;
+}) {
+    const { data, error, mutate } = useScenarioDetail(gameId, scenarioId);
     const [currentPageId, setCurrentPageId] = useState<string | null>(null);
     const [mode, setMode] = useState<"edit" | "read">("edit");
 
@@ -45,29 +51,43 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
         setCurrentPageId(pageId);
     }, []);
 
-    const addPage = useCallback((page: PageSummary) => {
-        setPages((prev) => [...prev, page]);
-    }, []);
+    const updatePages = useCallback(
+        (update: (pages: PageSummary[]) => PageSummary[]) =>
+            void mutate((prev) => (prev ? { ...prev, pages: update(prev.pages) } : prev), LOCAL),
+        [mutate]
+    );
 
-    const removePage = useCallback((pageId: string) => {
-        setPages((prev) => prev.filter((p) => p._id !== pageId));
-        setCurrentPageId((prev) => (prev === pageId ? null : prev));
-    }, []);
+    const setPages = useCallback((p: PageSummary[]) => updatePages(() => p), [updatePages]);
 
-    const updatePageTitle = useCallback((pageId: string, title: string) => {
-        setPages((prev) => prev.map((p) => (p._id === pageId ? { ...p, title } : p)));
-    }, []);
+    const addPage = useCallback((page: PageSummary) => updatePages((prev) => [...prev, page]), [updatePages]);
 
-    const updatePageTags = useCallback((pageId: string, tags: string[]) => {
-        setPages((prev) => prev.map((p) => (p._id === pageId ? { ...p, tags } : p)));
-    }, []);
+    const removePage = useCallback(
+        (pageId: string) => {
+            updatePages((prev) => prev.filter((p) => p._id !== pageId));
+            setCurrentPageId((prev) => (prev === pageId ? null : prev));
+        },
+        [updatePages]
+    );
+
+    const updatePageTitle = useCallback(
+        (pageId: string, title: string) =>
+            updatePages((prev) => prev.map((p) => (p._id === pageId ? { ...p, title } : p))),
+        [updatePages]
+    );
+
+    const updatePageTags = useCallback(
+        (pageId: string, tags: string[]) =>
+            updatePages((prev) => prev.map((p) => (p._id === pageId ? { ...p, tags } : p))),
+        [updatePages]
+    );
 
     return (
         <ScenarioContext.Provider
             value={{
-                scenario,
-                setScenario,
-                pages,
+                scenario: data?.scenario ?? null,
+                loading: data === undefined && !error,
+                error,
+                pages: data?.pages ?? NO_PAGES,
                 setPages,
                 currentPageId,
                 navigateToPage,

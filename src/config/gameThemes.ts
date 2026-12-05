@@ -35,6 +35,14 @@ export function getGameTheme(characterSheet?: string | null): string | null {
     return systemId in GAME_THEMES ? systemId : null;
 }
 
+/**
+ * Thèmes connus et mode imposé de chacun (null = suit la préférence), pour le
+ * script anti-flash de la coquille de partie (cf. src/lib/game-theme-boot.ts).
+ */
+export function getGameThemeSchemes(): Record<string, "light" | "dark" | null> {
+    return Object.fromEntries(Object.entries(GAME_THEMES).map(([id, config]) => [id, config.colorScheme ?? null]));
+}
+
 /** Mode clair/sombre imposé par le thème, ou `undefined` s'il suit la préférence. */
 export function getGameThemeColorScheme(theme: string | null): "light" | "dark" | undefined {
     return theme ? GAME_THEMES[theme]?.colorScheme : undefined;

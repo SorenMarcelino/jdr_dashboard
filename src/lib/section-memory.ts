@@ -1,7 +1,8 @@
 // Mémoire de navigation entre les sections d'une partie (Scénarios, Règles,
 // Lore) : dernier scénario ouvert, dernière page lue de chaque scénario,
-// dernière entrée consultée de Règles et de Lore. Gardée par navigateur
-// (localStorage), propre à chaque partie.
+// dernière entrée consultée de Règles et de Lore, position de défilement de
+// chaque page ou entrée. Gardée par navigateur (localStorage), propre à
+// chaque partie.
 //
 // Toutes les fonctions tolèrent un stockage absent ou qui refuse l'accès
 // (rendu serveur, navigation privée, quota) : on retombe alors sur le
@@ -17,7 +18,11 @@ const keys = {
     lastScenario: (gameId: string) => `${PREFIX}:${gameId}:scenario`,
     scenarioPage: (gameId: string, scenarioId: string) => `${PREFIX}:${gameId}:scenario:${scenarioId}:page`,
     knowledgeEntry: (gameId: string, type: KnowledgeType) => `${PREFIX}:${gameId}:${type}`,
+    scroll: (gameId: string) => `${PREFIX}:${gameId}:scroll`,
 };
+
+/** Positions de défilement gardées par partie (les plus anciennes sont oubliées). */
+export const MAX_SCROLL_POSITIONS = 100;
 
 function defaultStorage(): StorageLike | null {
     try {
@@ -76,6 +81,37 @@ export function getKnowledgeEntry(gameId: string, type: KnowledgeType, storage =
 
 export function rememberKnowledgeEntry(gameId: string, type: KnowledgeType, entryId: string, storage = defaultStorage()) {
     write(keys.knowledgeEntry(gameId, type), entryId, storage);
+}
+
+function readScrollMap(gameId: string, storage: StorageLike | null): Record<string, number> {
+    const raw = read(keys.scroll(gameId), storage);
+    if (!raw) return {};
+    try {
+        const parsed: unknown = JSON.parse(raw);
+        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, number>) : {};
+    } catch {
+        return {};
+    }
+}
+
+/**
+ * Position de défilement retenue pour un élément (`scenario:<pageId>`,
+ * `rule:<entryId>`…), ou 0.
+ */
+export function getScrollPosition(gameId: string, itemKey: string, storage = defaultStorage()): number {
+    const value = readScrollMap(gameId, storage)[itemKey];
+    return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+export function rememberScrollPosition(gameId: string, itemKey: string, top: number, storage = defaultStorage()) {
+    const map = readScrollMap(gameId, storage);
+    // Retirée puis remise : l'ordre d'insertion sert d'ordre d'ancienneté.
+    delete map[itemKey];
+    const rounded = Math.round(top);
+    if (Number.isFinite(rounded) && rounded > 0) map[itemKey] = rounded;
+    const ids = Object.keys(map);
+    for (const id of ids.slice(0, Math.max(0, ids.length - MAX_SCROLL_POSITIONS))) delete map[id];
+    write(keys.scroll(gameId), Object.keys(map).length > 0 ? JSON.stringify(map) : null, storage);
 }
 
 /**

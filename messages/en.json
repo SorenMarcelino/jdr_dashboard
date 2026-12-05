@@ -196,7 +196,8 @@
         "playVideo": "▶ Start playback",
         "mediaAlt": "Broadcast media",
         "model3dAlt": "Broadcast 3D model",
-        "videoAria": "Broadcast video"
+        "videoAria": "Broadcast video",
+        "nowPlaying": "Now on stage"
     },
     "chat": {
         "messagePlaceholder": "Message...",

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import Placeholder from "@tiptap/extension-placeholder";
 import axios from "axios";
+import { useSWRConfig } from "swr";
 import { richTextExtensions } from "@/components/editor/rich-text-extensions";
 import { useTranslations, useFormatter } from "next-intl";
 import { useScenario } from "@/contexts/ScenarioContext";
@@ -20,6 +21,10 @@ import { HeadingId } from "./extensions/HeadingId";
 import { PageOutline } from "./PageOutline";
 import { TagEditor } from "../sidebar/TagEditor";
 import { API_URL } from "@/lib/api";
+import { gameKeys, useScenarioPage, type RichContent, type ScenarioPageDoc } from "@/lib/game-data";
+import { useDebouncedSave } from "@/hooks/use-debounced-save";
+import { useEditorDocument } from "@/hooks/use-editor-document";
+import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import { READING_HEADER_CLASS, READING_PAGE_CLASS } from "@/components/reading/reading-classes";
 
 const API = API_URL;
@@ -31,17 +36,63 @@ type Props = {
 
 type PopoverType = "pageLink" | "npcRef" | "annotation" | "knowledgeRule" | "knowledgeLore" | null;
 
+type PagePatch = {
+    title: string;
+    content: RichContent;
+};
+
 export function ScenarioEditor({ gameId, scenarioId }: Props) {
     const { currentPageId, updatePageTitle, updatePageTags, pages } = useScenario();
+    const { mutate } = useSWRConfig();
     const [saving, setSaving] = useState(false);
     const [lastSaved, setLastSaved] = useState<Date | null>(null);
     const [pageTitle, setPageTitle] = useState("");
     const [popover, setPopover] = useState<PopoverType>(null);
     const savedSelectionRef = useRef<{ from: number; to: number } | null>(null);
-    const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const initialLoadRef = useRef(false);
+    // Page affichée dans l'éditeur : c'est elle que modifie la saisie, même si
+    // une autre vient d'être sélectionnée et n'est pas encore chargée.
+    const shownIdRef = useRef<string | null>(null);
+    // Saisie depuis l'affichage de la page : la version rafraîchie du serveur
+    // ne l'écrase pas.
+    const dirtyRef = useRef(false);
+    // Laisse passer les transactions qui suivent le chargement du contenu
+    // (identifiants de titres…) sans les prendre pour une saisie.
+    const readyRef = useRef(false);
+    const readyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const scrollRef = useRef<HTMLDivElement>(null);
     const t = useTranslations("scenario.editor");
     const format = useFormatter();
+
+    const pageKey = useCallback(
+        (pageId: string) => gameKeys.scenarioPage(gameId, scenarioId, pageId),
+        [gameId, scenarioId]
+    );
+
+    const save = useCallback(
+        async (pageId: string, patch: Partial<PagePatch>) => {
+            // Cache mis à jour dès l'envoi : passer en lecture (ou revenir plus
+            // tard) affiche tout de suite ce qui vient d'être saisi.
+            void mutate(pageKey(pageId), (prev?: ScenarioPageDoc) => (prev ? { ...prev, ...patch } : prev), {
+                revalidate: false,
+            });
+            setSaving(true);
+            try {
+                await axios.put(`${API}/games/${gameId}/scenarios/${scenarioId}/pages/${pageId}`, patch, {
+                    withCredentials: true,
+                });
+                setLastSaved(new Date());
+            } catch (err) {
+                console.error("Erreur sauvegarde:", err);
+            } finally {
+                setSaving(false);
+            }
+        },
+        [gameId, scenarioId, mutate, pageKey]
+    );
+
+    // Titre et contenu regroupés en un envoi ; ce qui attend part tout de
+    // suite au changement de page, de mode ou d'onglet.
+    const { schedule } = useDebouncedSave<PagePatch>(save);
 
     const editor = useEditor({
         immediatelyRender: false,
@@ -60,88 +111,53 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
             },
         },
         onUpdate: ({ editor: ed }) => {
-            if (!initialLoadRef.current) return;
-            if (debounceRef.current) clearTimeout(debounceRef.current);
-            debounceRef.current = setTimeout(() => {
-                saveContent(ed.getJSON());
-            }, 1500);
+            const pageId = shownIdRef.current;
+            if (!readyRef.current || !pageId) return;
+            dirtyRef.current = true;
+            schedule(pageId, { content: ed.getJSON() });
         },
     });
 
-    const saveContent = useCallback(
-        async (content: Record<string, unknown>) => {
-            if (!currentPageId) return;
-            setSaving(true);
-            try {
-                await axios.put(
-                    `${API}/games/${gameId}/scenarios/${scenarioId}/pages/${currentPageId}`,
-                    { content },
-                    { withCredentials: true }
-                );
-                setLastSaved(new Date());
-            } catch (err) {
-                console.error("Erreur sauvegarde:", err);
-            } finally {
-                setSaving(false);
-            }
-        },
-        [gameId, scenarioId, currentPageId]
-    );
-
-    // À l'unmount, annule le debounce d'autosave en attente : une sauvegarde
-    // qui partirait après démontage (ex : pendant un logout) prendrait un 401
-    // et alimenterait la boucle de refresh.
     useEffect(() => {
         return () => {
-            if (debounceRef.current) clearTimeout(debounceRef.current);
+            if (readyTimerRef.current) clearTimeout(readyTimerRef.current);
         };
     }, []);
 
-    // Charger le contenu de la page courante
-    useEffect(() => {
-        if (!currentPageId || !editor) return;
-        initialLoadRef.current = false;
+    // Contenu de la page courante (cache SWR, partagé avec la lecture)
+    const { data: page } = useScenarioPage(gameId, scenarioId, currentPageId);
+    const shownId = useEditorDocument({
+        editor,
+        docId: currentPageId,
+        data: page?._id === currentPageId ? page : undefined,
+        getContent: (p) => p.content,
+        isPristine: () => !dirtyRef.current,
+        scrollRef,
+        onApply: (p, isNewDoc) => {
+            if (!isNewDoc) return;
+            shownIdRef.current = p._id;
+            dirtyRef.current = false;
+            setPageTitle(p.title);
+            readyRef.current = false;
+            if (readyTimerRef.current) clearTimeout(readyTimerRef.current);
+            readyTimerRef.current = setTimeout(() => {
+                readyRef.current = true;
+            }, 50);
+        },
+    });
 
-        axios
-            .get(`${API}/games/${gameId}/scenarios/${scenarioId}/pages/${currentPageId}`, {
-                withCredentials: true,
-            })
-            .then((res) => {
-                if (res.data.success && res.data.page) {
-                    const page = res.data.page;
-                    setPageTitle(page.title);
-                    if (page.content && page.content.type === "doc") {
-                        editor.commands.setContent(page.content);
-                    } else {
-                        editor.commands.clearContent();
-                    }
-                    setTimeout(() => {
-                        initialLoadRef.current = true;
-                    }, 50);
-                }
-            })
-            .catch((err) => console.error("Erreur chargement page:", err));
-    }, [currentPageId, editor, gameId, scenarioId]);
+    // Position de lecture retenue par page (partagée avec la lecture).
+    useScrollMemory(scrollRef, gameId, shownId ? `scenario:${shownId}` : null, shownId !== null);
 
     const handleTitleChange = useCallback(
         (newTitle: string) => {
             setPageTitle(newTitle);
-            if (!currentPageId) return;
-            updatePageTitle(currentPageId, newTitle);
-            if (debounceRef.current) clearTimeout(debounceRef.current);
-            debounceRef.current = setTimeout(async () => {
-                try {
-                    await axios.put(
-                        `${API}/games/${gameId}/scenarios/${scenarioId}/pages/${currentPageId}`,
-                        { title: newTitle },
-                        { withCredentials: true }
-                    );
-                } catch (err) {
-                    console.error("Erreur sauvegarde titre:", err);
-                }
-            }, 1500);
+            const pageId = shownIdRef.current;
+            if (!pageId) return;
+            updatePageTitle(pageId, newTitle);
+            schedule(pageId, { title: newTitle });
         },
-        [currentPageId, gameId, scenarioId, updatePageTitle]
+        [schedule, updatePageTitle]
     );
 
     const currentPage = pages.find((p) => p._id === currentPageId);
@@ -156,11 +172,16 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
                     { tags },
                     { withCredentials: true }
                 );
+                void mutate(
+                    pageKey(currentPageId),
+                    (prev?: ScenarioPageDoc) => (prev ? { ...prev, tags } : prev),
+                    { revalidate: false }
+                );
             } catch (err) {
                 console.error("Erreur sauvegarde thèmes:", err);
             }
         },
-        [currentPageId, gameId, scenarioId, updatePageTags]
+        [currentPageId, gameId, scenarioId, updatePageTags, mutate, pageKey]
     );
 
     const openPopover = useCallback(
@@ -283,7 +304,7 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
 
             {/* Éditeur + sommaire */}
             <div className="flex-1 flex min-h-0">
-                <div className="flex-1 overflow-y-auto">
+                <div ref={scrollRef} className="flex-1 overflow-y-auto">
                     <EditorContent editor={editor} />
                 </div>
                 <PageOutline editor={editor} />

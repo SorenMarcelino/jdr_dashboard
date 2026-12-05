@@ -2,14 +2,17 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 // Node exécute directement le TypeScript (type stripping).
 import {
+    MAX_SCROLL_POSITIONS,
     forgetScenario,
     getKnowledgeEntry,
+    getScrollPosition,
     getLastScenario,
     getScenarioPage,
     pickRemembered,
     rememberKnowledgeEntry,
     rememberScenario,
     rememberScenarioPage,
+    rememberScrollPosition,
 } from "./section-memory.ts";
 
 function memoryStorage() {
@@ -81,4 +84,39 @@ test("pickRemembered keeps the remembered item only if it still exists", () => {
     assert.equal(pickRemembered(items, "deleted", "a"), "a");
     assert.equal(pickRemembered(items, null, "a"), "a");
     assert.equal(pickRemembered([], "b", undefined), null);
+});
+
+test("remembers scroll positions per game and item, 0 forgets", () => {
+    const s = memoryStorage();
+    assert.equal(getScrollPosition("g1", "rule:r1", s), 0);
+    rememberScrollPosition("g1", "rule:r1", 420.4, s);
+    rememberScrollPosition("g1", "scenario:p1", 80, s);
+    rememberScrollPosition("g2", "rule:r1", 12, s);
+    assert.equal(getScrollPosition("g1", "rule:r1", s), 420);
+    assert.equal(getScrollPosition("g1", "scenario:p1", s), 80);
+    assert.equal(getScrollPosition("g2", "rule:r1", s), 12);
+    rememberScrollPosition("g1", "rule:r1", 0, s);
+    assert.equal(getScrollPosition("g1", "rule:r1", s), 0);
+});
+
+test("scroll memory forgets the oldest positions past the limit", () => {
+    const s = memoryStorage();
+    for (let i = 0; i <= MAX_SCROLL_POSITIONS; i++) rememberScrollPosition("g1", `rule:${i}`, 10 + i, s);
+    assert.equal(getScrollPosition("g1", "rule:0", s), 0);
+    assert.equal(getScrollPosition("g1", "rule:1", s), 11);
+    // Relire une position la rafraîchit : elle n'est plus la plus ancienne.
+    rememberScrollPosition("g1", "rule:1", 11, s);
+    rememberScrollPosition("g1", "rule:new", 5, s);
+    assert.equal(getScrollPosition("g1", "rule:1", s), 11);
+    assert.equal(getScrollPosition("g1", "rule:2", s), 0);
+});
+
+test("corrupted scroll memory is ignored", () => {
+    const s = memoryStorage();
+    s.setItem("wdyd:nav:g1:scroll", "{not json");
+    assert.equal(getScrollPosition("g1", "rule:r1", s), 0);
+    s.setItem("wdyd:nav:g1:scroll", "[1,2]");
+    assert.equal(getScrollPosition("g1", "rule:r1", s), 0);
+    assert.doesNotThrow(() => rememberScrollPosition("g1", "rule:r1", 30, s));
+    assert.equal(getScrollPosition("g1", "rule:r1", s), 30);
 });

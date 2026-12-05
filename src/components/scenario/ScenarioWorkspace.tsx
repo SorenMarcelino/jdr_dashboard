@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useEffect, useRef, useState } from "react";
 import { BookOpen, PenLine, GitBranch, PanelLeftClose, PanelLeft, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ScenarioProvider, useScenario } from "@/contexts/ScenarioContext";
@@ -10,12 +9,9 @@ import { ScenarioEditor } from "./editor/ScenarioEditor";
 import { ScenarioReader } from "./reader/ScenarioReader";
 import { ScenarioGraph } from "./graph/ScenarioGraph";
 import { NpcManager } from "./editor/npc-manager";
-import { Breadcrumb } from "@/components/breadcrumb";
-import { SectionTabs } from "@/components/section-tabs";
+import { useGameShell } from "@/components/game-shell/game-shell-context";
 import { resolveSystemId } from "@/lib/system-id";
-import { getGameTheme } from "@/config/gameThemes";
-import { useGameTheme } from "@/hooks/use-game-theme";
-import { API_URL } from "@/lib/api";
+import { errorStatus } from "@/lib/game-data";
 import { ReadingSettingsMenu } from "@/components/reading/reading-settings-menu";
 import { useApplyReadingPreferences } from "@/hooks/use-reading-preferences";
 import {
@@ -26,123 +22,67 @@ import {
     rememberScenarioPage,
 } from "@/lib/section-memory";
 
-const API = API_URL;
-
 type Props = {
     gameId: string;
     scenarioId: string;
-    /** Nom de la partie pour le fil d'Ariane (absent pendant le chargement). */
-    gameName?: string;
 };
 
-function WorkspaceContent({ gameId, scenarioId, gameName }: Props) {
-    const { scenario, setScenario, setPages, navigateToPage, currentPageId, mode, setMode } = useScenario();
+function WorkspaceContent({ gameId, scenarioId }: Props) {
+    const { scenario, pages, loading, error, navigateToPage, mode, setMode, currentPageId } = useScenario();
+    const { game } = useGameShell();
     const t = useTranslations("scenario.workspace");
-    const tb = useTranslations("breadcrumb");
-    const [loading, setLoading] = useState(true);
     const [showSidebar, setShowSidebar] = useState(true);
     const [showGraph, setShowGraph] = useState(false);
     const [npcManagerOpen, setNpcManagerOpen] = useState(false);
-    const [systemId, setSystemId] = useState<string | null>(null);
+    const systemId = resolveSystemId(game.characterSheet);
 
+    // Dès que le scénario est là (cache ou premier chargement) : il devient le
+    // dernier ouvert (l'onglet Scénarios y ramène), et on reprend la dernière
+    // page lue, sinon la page d'entrée.
+    const initializedRef = useRef(false);
     useEffect(() => {
-        Promise.all([
-            axios.get(`${API}/games/${gameId}/scenarios/${scenarioId}`, { withCredentials: true }),
-            axios.get(`${API}/games/`, { withCredentials: true }),
-        ])
-            .then(([scenarioRes, gamesRes]) => {
-                if (scenarioRes.data.success) {
-                    // Dernier scénario ouvert : l'onglet Scénarios y ramène
-                    rememberScenario(gameId, scenarioId);
-                    setScenario({
-                        _id: scenarioRes.data.scenario._id,
-                        title: scenarioRes.data.scenario.title,
-                        description: scenarioRes.data.scenario.description,
-                        entryPageId: scenarioRes.data.scenario.entryPageId,
-                        currentPageId: scenarioRes.data.scenario.currentPageId,
-                        gameId,
-                    });
-                    setPages(
-                        scenarioRes.data.pages.map((p: { _id: string; title: string; order: number; tags?: string[] }) => ({
-                            _id: p._id,
-                            title: p.title,
-                            order: p.order,
-                            tags: p.tags || [],
-                        }))
-                    );
-                    // Reprend la dernière page lue, sinon la page d'entrée
-                    const pages: { _id: string }[] = scenarioRes.data.pages || [];
-                    const entryId = pickRemembered(
-                        pages,
-                        getScenarioPage(gameId, scenarioId),
-                        scenarioRes.data.scenario.entryPageId || pages[0]?._id
-                    );
-                    if (entryId) navigateToPage(entryId);
-                }
-                if (gamesRes.data.success) {
-                    const game = gamesRes.data.games?.find((g: { _id: string; characterSheet: string }) => g._id === gameId);
-                    if (game) setSystemId(resolveSystemId(game.characterSheet));
-                }
-            })
-            .catch((err) => {
-                console.error("Erreur chargement scénario:", err);
-                // Supprimé ou inaccessible : l'onglet Scénarios ne doit plus y mener
-                if (axios.isAxiosError(err) && (err.response?.status === 404 || err.response?.status === 403)) {
-                    forgetScenario(gameId, scenarioId);
-                }
-            })
-            .finally(() => setLoading(false));
-    }, [gameId, scenarioId, setScenario, setPages, navigateToPage]);
+        if (!scenario || initializedRef.current) return;
+        initializedRef.current = true;
+        rememberScenario(gameId, scenarioId);
+        const entryId = pickRemembered(
+            pages,
+            getScenarioPage(gameId, scenarioId),
+            scenario.entryPageId || pages[0]?._id
+        );
+        if (entryId) navigateToPage(entryId);
+    }, [scenario, pages, gameId, scenarioId, navigateToPage]);
+
+    // Supprimé ou inaccessible : l'onglet Scénarios ne doit plus y mener.
+    const status = errorStatus(error);
+    useEffect(() => {
+        if (status === 404 || status === 403) forgetScenario(gameId, scenarioId);
+    }, [status, gameId, scenarioId]);
 
     useEffect(() => {
         if (currentPageId) rememberScenarioPage(gameId, scenarioId, currentPageId);
     }, [gameId, scenarioId, currentPageId]);
 
-    // Thème visuel propre au système de jeu (posé sur <html> le temps de l'édition)
-    useGameTheme(getGameTheme(systemId));
     // Taille, police, largeur… du texte des pages (réglages du compte)
     useApplyReadingPreferences();
 
-    const breadcrumb = (
-        <>
-            <Breadcrumb
-                items={[
-                    { label: tb("myGames"), href: "/user" },
-                    { label: gameName, href: `/game/${gameId}` },
-                    { label: tb("scenarios"), href: `/game/${gameId}/scenario` },
-                    ...(loading || scenario ? [{ label: scenario?.title }] : []),
-                ]}
-            />
-            {/* Les scénarios sont réservés au MJ (le serveur refuse les joueurs) */}
-            <SectionTabs gameId={gameId} current="scenarios" isMJ />
-        </>
-    );
-
     if (loading) {
         return (
-            <>
-                {breadcrumb}
-                <div className="flex-1 flex items-center justify-center text-muted-foreground">
-                    <p className="text-sm">{t("loading")}</p>
-                </div>
-            </>
+            <div className="flex-1 flex items-center justify-center text-muted-foreground">
+                <p className="text-sm">{t("loading")}</p>
+            </div>
         );
     }
 
     if (!scenario) {
         return (
-            <>
-                {breadcrumb}
-                <div className="flex-1 flex items-center justify-center text-muted-foreground">
-                    <p className="text-sm">{t("notFound")}</p>
-                </div>
-            </>
+            <div className="flex-1 flex items-center justify-center text-muted-foreground">
+                <p className="text-sm">{t("notFound")}</p>
+            </div>
         );
     }
 
     return (
         <div className="flex-1 flex flex-col min-h-0">
-            {breadcrumb}
             {/* Top bar */}
             <div className="shrink-0 flex items-center justify-between px-4 py-2 border-b bg-background">
                 <div className="flex items-center gap-2">
@@ -227,10 +167,15 @@ function WorkspaceContent({ gameId, scenarioId, gameName }: Props) {
     );
 }
 
-export function ScenarioWorkspace({ gameId, scenarioId, gameName }: Props) {
+/**
+ * Espace de travail d'un scénario (MJ). La navbar, le fil d'Ariane (avec le
+ * titre du scénario), les onglets et le thème sont posés par la coquille de
+ * partie.
+ */
+export function ScenarioWorkspace({ gameId, scenarioId }: Props) {
     return (
-        <ScenarioProvider>
-            <WorkspaceContent gameId={gameId} scenarioId={scenarioId} gameName={gameName} />
+        <ScenarioProvider gameId={gameId} scenarioId={scenarioId}>
+            <WorkspaceContent gameId={gameId} scenarioId={scenarioId} />
         </ScenarioProvider>
     );
 }

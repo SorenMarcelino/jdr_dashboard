@@ -26,10 +26,13 @@ type AuthState = "pending" | "authenticated" | "anonymous" | "unknown";
 export function Navbar({ game }: { game?: NavbarGame }) {
     const [username, setUsername] = useState("");
     const [authState, setAuthState] = useState<AuthState>("pending");
+    const [mustChangePassword, setMustChangePassword] = useState(false);
     const t = useTranslations("navbar");
     const pathname = usePathname();
     const router = useRouter();
 
+    // Vérifiée une fois au montage : dans une partie, la navbar reste montée
+    // d'une page à l'autre (coquille de partie), inutile de revérifier.
     useEffect(() => {
         const fetchUser = async () => {
             try {
@@ -40,12 +43,8 @@ export function Navbar({ game }: { game?: NavbarGame }) {
                 );
                 if (data.status) {
                     setUsername(data.user.username);
+                    setMustChangePassword(Boolean(data.user.mustChangePassword));
                     setAuthState("authenticated");
-                    // Mot de passe provisoire : rien d'autre n'est accessible
-                    // tant qu'il n'est pas remplacé.
-                    if (data.user.mustChangePassword && !pathname.startsWith("/account")) {
-                        router.replace("/account");
-                    }
                 } else {
                     setAuthState("anonymous");
                 }
@@ -59,7 +58,15 @@ export function Navbar({ game }: { game?: NavbarGame }) {
             }
         };
         fetchUser();
-    }, [pathname, router]);
+    }, []);
+
+    // Mot de passe provisoire : rien d'autre n'est accessible tant qu'il
+    // n'est pas remplacé (vérifié à chaque changement de page).
+    useEffect(() => {
+        if (mustChangePassword && !pathname.startsWith("/account")) {
+            router.replace("/account");
+        }
+    }, [mustChangePassword, pathname, router]);
 
     const handleLogout = async () => {
         try {

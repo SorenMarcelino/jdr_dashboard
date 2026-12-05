@@ -196,7 +196,8 @@
         "playVideo": "▶ Lancer la lecture",
         "mediaAlt": "Média diffusé",
         "model3dAlt": "Modèle 3D diffusé",
-        "videoAria": "Vidéo diffusée"
+        "videoAria": "Vidéo diffusée",
+        "nowPlaying": "Scène en cours"
     },
     "chat": {
         "messagePlaceholder": "Message...",
