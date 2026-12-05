@@ -1,8 +1,8 @@
 import express from "express";
 import { requireAuth } from "../middlewares/AuthMiddleware.mjs";
-import { getAllUsers, searchUsers, updateUserProfile, getSavedColors, setSavedColors } from "../services/userService.mjs";
+import { getAllUsers, searchUsers, getSavedColors, setSavedColors } from "../services/userService.mjs";
 import { validate } from "../middlewares/validate.mjs";
-import { updateProfileSchema, savedColorsSchema } from "../validation/schemas.mjs";
+import { savedColorsSchema } from "../validation/schemas.mjs";
 import { asyncHandler } from "../utils/asyncHandler.mjs";
 
 const router = express.Router();
@@ -21,16 +21,8 @@ router.get('/profile', requireAuth, asyncHandler(async (req, res) => {
     });
 }));
 
-// Mise à jour du profil (username validé par Zod)
-router.put("/profile", requireAuth, validate(updateProfileSchema), asyncHandler(async (req, res) => {
-    const { username } = req.body;
-    const updatedUser = await updateUserProfile(req.user._id, { username });
-    return res.status(200).json({
-        success: true,
-        message: "Profile updated successfully",
-        user: updatedUser,
-    });
-}));
+// Le pseudo se change via PATCH /auth/credentials (mot de passe actuel
+// exigé, unicité vérifiée).
 
 // Couleurs sauvegardées de la palette de l'éditeur
 router.get("/profile/saved-colors", requireAuth, asyncHandler(async (req, res) => {

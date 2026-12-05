@@ -34,7 +34,6 @@ import {ThemeProvider} from "@/components/dark-mode-toggle/theme-provider";
 const data = {
     user: {
         name: "shadcn",
-        email: "m@example.com",
         avatar: "/avatars/shadcn.jpg",
     },
     teams: [

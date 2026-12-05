@@ -4,21 +4,22 @@ import { z } from "zod";
 const freeObject = z.record(z.any());
 
 // ── Auth ────────────────────────────────────────────────────────────────
-export const signupSchema = z.object({
-    email: z.string().email("Invalid email format"),
-    username: z.string().trim().min(1, "Username is required").max(50),
-    password: z.string().min(8, "Password must be at least 8 characters"),
-});
-
+// Pas de schéma d'inscription : les comptes se créent en console.
+// Le pseudo de connexion n'est pas mis en forme : il est comparé tel quel
+// (sensible à la casse). La politique de mot de passe s'applique au
+// changement, pas à la connexion (les anciens comptes la précèdent).
 export const loginSchema = z.object({
-    email: z.string().email("Invalid email format"),
-    password: z.string().min(1, "Password is required"),
+    username: z.string().min(1, "Username is required").max(100),
+    password: z.string().min(1, "Password is required").max(1024),
 });
 
-// ── Profil ──────────────────────────────────────────────────────────────
-export const updateProfileSchema = z.object({
-    username: z.string().trim().min(1, "Username is required").max(50),
-});
+// Les règles fines (format du pseudo, politique de mot de passe) sont
+// vérifiées par le service, qui renvoie des erreurs par champ.
+export const updateCredentialsSchema = z.object({
+    currentPassword: z.string().min(1, "Current password is required").max(1024),
+    newUsername: z.string().trim().max(100).optional(),
+    newPassword: z.string().max(1024).optional(),
+}).strict();
 
 // ── Parties ─────────────────────────────────────────────────────────────
 // La miniature est envoyée par le front sous forme de data URL base64

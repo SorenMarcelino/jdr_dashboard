@@ -32,7 +32,6 @@ const API = API_URL;
 type User = {
     _id: string;
     username: string;
-    email: string;
 };
 
 type Game = {

@@ -22,33 +22,6 @@ export const getUserById = async (userId) => {
     return user;
 }
 
-export const updateUserProfile = async (userId, updates) => {
-    const allowedUpdates = ['username'];
-    const updateKeys = Object.keys(updates);
-
-    const isValidUpdate = updateKeys.every((key) => allowedUpdates.includes(key));
-
-    if (!isValidUpdate) {
-        const error = new Error('Invalid updates. Only username can be updated.');
-        error.status = 400;
-        throw error;
-    }
-
-    const updatedUser = await User.findByIdAndUpdate(
-        userId,
-        updates,
-        { new: true, runValidators: true }
-    ).select('-password');
-
-    if (!updatedUser) {
-        const error = new Error('User not found');
-        error.status = 404;
-        throw error;
-    }
-
-    return updatedUser;
-};
-
 /**
  * Supprimer un utilisateur
  */
@@ -74,10 +47,7 @@ export const searchUsers = async (searchTerm) => {
     const safe = escapeRegex(String(searchTerm).trim());
     if (!safe) return [];
     return await User.find({
-        $or: [
-            {username: {$regex: safe, $options: 'i'}},
-            {email: {$regex: safe, $options: 'i'}}
-        ]
+        username: {$regex: safe, $options: 'i'}
     }).select('-password').limit(20);
 };
 

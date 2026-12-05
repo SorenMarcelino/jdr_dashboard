@@ -43,7 +43,7 @@ export const getUserGames = asyncHandler(async (req, res) => {
     const userId = req.user._id;
     const games = await Game.find({
         $or: [{ createdBy: userId }, { players: userId }],
-    }).populate("createdBy", "username").populate("players", "username email");
+    }).populate("createdBy", "username").populate("players", "username");
     return res.status(200).json({ success: true, games });
 });
 
@@ -54,7 +54,7 @@ export const getGameById = asyncHandler(async (req, res) => {
 
     const game = await Game.findById(gameId)
         .populate("createdBy", "username")
-        .populate("players", "username email");
+        .populate("players", "username");
 
     if (!game) {
         return res.status(404).json({ success: false, message: "Game not found" });

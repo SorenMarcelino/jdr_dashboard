@@ -34,7 +34,7 @@ export function LoginForm({
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: { username: "", password: "" },
   })
 
   const onSubmit = async (values: LoginValues) => {
@@ -48,12 +48,18 @@ export function LoginForm({
 
       if (data.success) {
         resetAuthState()
-        router.push("/user")
+        // Mot de passe provisoire : il faut le remplacer avant tout le reste.
+        router.push(data.user?.mustChangePassword ? "/account" : "/user")
       } else {
-        setError(data.message || t("genericError"))
+        setError(t("genericError"))
       }
-    } catch {
-      setError(t("genericError"))
+    } catch (err) {
+      const status = axios.isAxiosError(err) ? err.response?.status : undefined
+      const code = axios.isAxiosError(err) ? err.response?.data?.code : undefined
+      if (status === 429) setError(t("tooManyAttempts"))
+      else if (code === "TEMP_PASSWORD_EXPIRED") setError(t("tempPasswordExpired"))
+      else if (status === 401 || status === 400) setError(t("genericError"))
+      else setError(t("serverError"))
     }
   }
 
@@ -73,12 +79,19 @@ export function LoginForm({
 
                 <FormField
                   control={form.control}
-                  name="email"
+                  name="username"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("email")}</FormLabel>
+                      <FormLabel>{t("username")}</FormLabel>
                       <FormControl>
-                        <Input type="email" placeholder={t("emailPlaceholder")} autoComplete="email" {...field} />
+                        <Input
+                          type="text"
+                          autoComplete="username"
+                          autoCapitalize="none"
+                          autoCorrect="off"
+                          spellCheck={false}
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -109,12 +122,9 @@ export function LoginForm({
                   {form.formState.isSubmitting ? t("submitting") : t("submit")}
                 </Button>
 
-                <div className="text-center text-sm">
-                  {t("noAccount")}{" "}
-                  <a href="/signup" className="underline underline-offset-4">
-                    {t("signupLink")}
-                  </a>
-                </div>
+                <p className="text-center text-sm text-muted-foreground">
+                  {t("noAccount")}
+                </p>
               </div>
             </form>
           </Form>

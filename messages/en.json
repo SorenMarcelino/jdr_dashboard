@@ -22,7 +22,8 @@
     "navbar": {
         "greeting": "Hello {username}",
         "login": "Log in",
-        "logout": "Log out"
+        "logout": "Log out",
+        "account": "My account"
     },
     "breadcrumb": {
         "ariaLabel": "Breadcrumb",
@@ -34,45 +35,62 @@
     "auth": {
         "login": {
             "title": "Welcome back",
-            "subtitle": "Sign in to your JDR Dashboard account",
-            "email": "Email",
-            "emailPlaceholder": "m@example.com",
+            "subtitle": "Sign in to your account",
+            "username": "Username",
             "password": "Password",
             "submit": "Sign in",
             "submitting": "Signing in...",
-            "noAccount": "Don't have an account yet?",
-            "signupLink": "Sign up",
-            "genericError": "Incorrect email or password",
+            "noAccount": "No account yet? Ask the administrator to create one for you.",
+            "genericError": "Incorrect username or password.",
+            "tooManyAttempts": "Too many attempts. Try again in a few minutes.",
+            "tempPasswordExpired": "Your temporary password has expired. Ask the administrator to reset it.",
+            "serverError": "Unable to sign in right now. Try again later.",
             "termsNotice": "By continuing, you agree to our <terms>terms of service</terms> and our <privacy>privacy policy</privacy>."
         },
-        "signup": {
-            "title": "Create an account",
-            "subtitle": "Join the adventure",
-            "email": "Email",
-            "emailPlaceholder": "m@example.com",
+        "account": {
+            "title": "My account",
+            "subtitle": "Change your username or password. Your current password is required to confirm.",
+            "forcedTitle": "Choose your password",
+            "forcedSubtitle": "You signed in with a temporary password. Replace it to access the application.",
             "username": "Username",
-            "usernamePlaceholder": "Aragorn",
-            "password": "Password",
-            "passwordHint": "8 characters min., with an uppercase letter, a lowercase letter, a digit and a special character.",
-            "confirmPassword": "Confirm password",
-            "submit": "Create my account",
-            "submitting": "Creating...",
-            "successMessage": "Account created successfully! Redirecting...",
-            "genericError": "Error creating the account.",
-            "hasAccount": "Already have an account?",
-            "loginLink": "Sign in"
+            "usernameHint": "3 to 30 characters: unaccented letters, digits, dot, dash or underscore. Used to sign in (case-sensitive).",
+            "currentPassword": "Current password",
+            "currentPasswordForced": "Temporary password",
+            "newPassword": "New password",
+            "newPasswordOptional": "New password (optional)",
+            "newPasswordHint": "15 characters minimum. A passphrase (several words) is ideal and easy to remember.",
+            "confirmPassword": "Confirm new password",
+            "submit": "Save",
+            "submitting": "Saving...",
+            "success": "Credentials updated. Redirecting...",
+            "genericError": "The update failed. Try again later.",
+            "tooManyAttempts": "Too many attempts. Try again in a few minutes.",
+            "loading": "Loading..."
         },
         "errors": {
-            "emailRequired": "Email is required",
-            "emailInvalid": "Invalid email format",
-            "passwordRequired": "Password is required",
             "usernameRequired": "Username is required",
-            "passwordMinLength": "8 characters minimum",
-            "passwordUppercase": "At least one uppercase letter",
-            "passwordLowercase": "At least one lowercase letter",
-            "passwordDigit": "At least one digit",
-            "passwordSpecial": "At least one special character",
-            "passwordMismatch": "Passwords do not match"
+            "usernameInvalid": "3 to 30 characters: unaccented letters, digits, dot, dash or underscore",
+            "passwordRequired": "Password is required",
+            "currentPasswordRequired": "Current password is required",
+            "passwordMinLength": "15 characters minimum",
+            "passwordMaxLength": "64 characters maximum",
+            "passwordMismatch": "Passwords do not match",
+            "nothingToChange": "Nothing to change",
+            "usernameMustChange": "Your current username doesn't follow the rules: choose a new one (3 to 30 characters, unaccented letters, digits, dot, dash or underscore)"
+        },
+        "serverErrors": {
+            "CURRENT_PASSWORD_INVALID": "Incorrect current password.",
+            "TEMP_PASSWORD_EXPIRED": "Your temporary password has expired. Ask the administrator to reset it.",
+            "PASSWORD_CHANGE_REQUIRED": "Choose a new password.",
+            "NOTHING_TO_CHANGE": "Nothing to change.",
+            "USERNAME_INVALID": "Invalid username: 3 to 30 characters, unaccented letters, digits, dot, dash or underscore.",
+            "USERNAME_TAKEN": "This username is already taken.",
+            "PASSWORD_TOO_SHORT": "The password must be at least 15 characters long.",
+            "PASSWORD_TOO_LONG": "The password must not exceed 64 characters.",
+            "PASSWORD_COMMON": "This password is too common or too predictable.",
+            "PASSWORD_CONTAINS_USERNAME": "The password must not contain the username.",
+            "PASSWORD_UNCHANGED": "The new password must be different from the current one.",
+            "USERNAME_MUST_CHANGE": "Your current username doesn't follow the rules: choose a new one to save."
         }
     },
     "game": {

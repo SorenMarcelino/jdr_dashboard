@@ -22,7 +22,7 @@ async function testRefreshToken() {
     try {
         // 1. Login
         const loginRes = await api.post('/auth/login', {
-            email: process.env.TEST_USER_EMAIL,
+            username: process.env.TEST_USER_USERNAME || 'testUser',
             password: process.env.TEST_USER_PASSWORD,
         });
 
@@ -32,7 +32,7 @@ async function testRefreshToken() {
         }
 
         console.log('✅ Login successful');
-        console.log('   User:', loginRes.data.user.email);
+        console.log('   User:', loginRes.data.user.username);
         console.log('   Cookies:', loginRes.headers['set-cookie'] || 'Not visible in response\n');
 
         // 2. Test protected route immediately

@@ -1,7 +1,9 @@
 import {createAccessToken, createRefreshToken, verifyRefreshToken, hashToken} from '../utils/SecretToken.mjs';
-import { findUserByEmail, registerUser, verifyPassword } from "../services/authService.mjs";
+import { authenticate, changeCredentials } from "../services/authService.mjs";
 import {User} from "../models/UserModel.mjs";
 import { asyncHandler } from "../utils/asyncHandler.mjs";
+import { disconnectUserSockets } from "../socket/socketHandler.mjs";
+import logger from "../utils/logger.mjs";
 import {
     accessTokenCookieOptions,
     refreshTokenCookieOptions,
@@ -10,8 +12,8 @@ import {
     clearLegacyRefreshTokenCookieOptions,
 } from "../utils/cookies.mjs";
 
-// Les champs (email, username, password) sont validés en amont par Zod
-// (signupSchema / loginSchema) via le middleware `validate`.
+// Pas d'inscription : les comptes se créent en console (back/scripts/users.mjs).
+// Les corps de requête sont validés en amont par Zod (middleware `validate`).
 
 // Pose les cookies de session et efface l'éventuel refresh cookie posé sous
 // l'ancien path (/auth/refresh).
@@ -21,54 +23,57 @@ const setAuthCookies = (res, accessToken, refreshToken) => {
     res.cookie("refreshToken", refreshToken, refreshTokenCookieOptions());
 };
 
-export const Signup = asyncHandler(async (req, res) => {
-    const { email, password, username } = req.body;
-
-    const user = await registerUser(email, password, username);
-
-    const accessToken = createAccessToken(user._id);
+// Ouvre une session : nouveaux tokens, refresh token (haché) en DB. Un seul
+// refresh token par compte, donc ouvrir une session révoque les autres.
+const startSession = async (res, user) => {
+    const accessToken = createAccessToken(user._id, user.tokenVersion ?? 0);
     const refreshToken = createRefreshToken(user._id);
 
-    // Sauvegarde du refresh token (haché) en DB
     user.refreshToken = hashToken(refreshToken);
     await user.save({ validateBeforeSave: false });
 
     setAuthCookies(res, accessToken, refreshToken);
+};
 
-    res.status(201).json({
-        message: "User signed in successfully",
-        success: true,
-        user: {
-            id: user._id,
-            username: user.username,
-            email: user.email,
-        },
-    });
+export const publicUser = (user) => ({
+    id: user._id,
+    username: user.username,
+    mustChangePassword: Boolean(user.mustChangePassword),
 });
 
 export const Login = asyncHandler(async (req, res) => {
-    const { email, password } = req.body;
+    const { username, password } = req.body;
 
-    const user = await findUserByEmail(email);
-    await verifyPassword(user, password);
-
-    const accessToken = createAccessToken(user._id);
-    const refreshToken = createRefreshToken(user._id);
-
-    // Sauvegarde du refresh token (haché) en DB
-    user.refreshToken = hashToken(refreshToken);
-    await user.save({ validateBeforeSave: false });
-
-    setAuthCookies(res, accessToken, refreshToken);
+    const user = await authenticate(username, password);
+    await startSession(res, user);
 
     res.status(200).json({
         message: "Successfully logged in",
         success: true,
-        user: {
-            id: user._id,
-            username: user.username,
-            email: user.email,
-        },
+        user: publicUser(user),
+    });
+});
+
+// Changement de pseudo et/ou de mot de passe. Après un changement de mot de
+// passe, tokenVersion a été incrémenté : les access tokens des autres
+// appareils sont refusés, et la nouvelle session révoque leur refresh token.
+// Celle-ci continue avec des tokens neufs.
+export const UpdateCredentials = asyncHandler(async (req, res) => {
+    const { user, passwordChanged } = await changeCredentials(req.user._id, req.body);
+    if (passwordChanged) {
+        await startSession(res, user);
+        const io = req.app.get('io');
+        if (io) {
+            await disconnectUserSockets(io, user._id).catch((err) =>
+                logger.error({ err }, 'Failed to disconnect user sockets')
+            );
+        }
+    }
+
+    res.status(200).json({
+        message: "Credentials updated",
+        success: true,
+        user: publicUser(user),
     });
 });
 
@@ -92,7 +97,7 @@ export const RefreshToken = asyncHandler(async (req, res) => {
     }
 
     // Rotation du refresh token
-    const newAccessToken = createAccessToken(user._id);
+    const newAccessToken = createAccessToken(user._id, user.tokenVersion ?? 0);
     const newRefreshToken = createRefreshToken(user._id);
 
     user.refreshToken = hashToken(newRefreshToken);

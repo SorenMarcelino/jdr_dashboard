@@ -30,14 +30,14 @@ export async function getAllSheetsForGame(req, res, next) {
         const { gameId } = req.params;
         const userId = req.user._id;
 
-        const game = await Game.findById(gameId).populate("players", "username email");
+        const game = await Game.findById(gameId).populate("players", "username");
         if (!game) return res.status(404).json({ success: false, message: "Partie introuvable." });
 
         if (game.createdBy.toString() !== userId.toString()) {
             return res.status(403).json({ success: false, message: "Réservé au MJ." });
         }
 
-        const sheets = await CharacterSheetInstance.find({ gameId }).populate("playerId", "username email");
+        const sheets = await CharacterSheetInstance.find({ gameId }).populate("playerId", "username");
         res.json({ success: true, sheets, players: game.players });
     } catch (err) {
         next(err);

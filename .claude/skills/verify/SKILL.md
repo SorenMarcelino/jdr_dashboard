@@ -24,11 +24,14 @@ Pièges appris :
 - **`127.0.0.1`, pas `localhost`** : le serveur écoute en IPv4 seulement, `fetch()` Node résout `localhost` en `::1`.
 - Le port 5050 est occupé par le backend Docker ; 3000 par le frontend Docker.
 - Healthcheck : `GET /health` → `{"status":"ok","db":"up"}`.
-- Mot de passe signup : min 8 + majuscule + minuscule + chiffre (+ spécial), ex `Password-mj-1!`.
+- Pas d'inscription : comptes créés en console sur la base jetable (même `MONGODB_URI`) :
+  `MONGODB_URI=… TOKEN_KEY=… REFRESH_TOKEN_KEY=… PORT=5062 NODE_ENV=development node back/scripts/users.mjs create mj-1`
+  → affiche un mot de passe provisoire (16 car.).
+- Nouveau mot de passe : ≥ 15 caractères, pas de règle de composition, refusé s'il est courant/prévisible ou contient le pseudo, ex `la lanterne verte du marais`.
 
 ## Parcours E2E type (HTTP + Socket.IO)
 
-1. `POST /auth/signup` `{email, username, password}` puis `POST /auth/login` → cookies `accessToken`/`refreshToken` dans Set-Cookie.
+1. `POST /auth/login` `{username, password: <provisoire>}` (pseudo sensible à la casse) → cookies `accessToken`/`refreshToken`, `user.mustChangePassword: true`. Toute route protégée renvoie 403 `PASSWORD_CHANGE_REQUIRED` tant que `PATCH /auth/credentials` `{currentPassword, newPassword}` n'a pas été fait ; cet appel repose de nouveaux cookies (à reprendre).
 2. `POST /games/create` `{name, characterSheet}` (cookies MJ) → `game.inviteCode`, `game._id`.
 3. `POST /games/join` `{inviteCode}` (cookies joueur).
 4. Socket.IO : `io(BASE, { extraHeaders: { Cookie: cookies }, transports: ["websocket"] })` (socket.io-client est dans node_modules). Auth = cookie `accessToken`.

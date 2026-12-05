@@ -22,7 +22,8 @@
     "navbar": {
         "greeting": "Bonjour {username}",
         "login": "Connexion",
-        "logout": "Déconnexion"
+        "logout": "Déconnexion",
+        "account": "Mon compte"
     },
     "breadcrumb": {
         "ariaLabel": "Fil d'Ariane",
@@ -34,45 +35,62 @@
     "auth": {
         "login": {
             "title": "Bon retour",
-            "subtitle": "Connectez-vous à votre compte JDR Dashboard",
-            "email": "Email",
-            "emailPlaceholder": "m@example.com",
+            "subtitle": "Connecte-toi à ton compte",
+            "username": "Pseudo",
             "password": "Mot de passe",
             "submit": "Se connecter",
             "submitting": "Connexion...",
-            "noAccount": "Pas encore de compte ?",
-            "signupLink": "S'inscrire",
-            "genericError": "Email ou mot de passe incorrect",
+            "noAccount": "Pas encore de compte ? Demande à l'administrateur de t'en créer un.",
+            "genericError": "Pseudo ou mot de passe incorrect.",
+            "tooManyAttempts": "Trop de tentatives. Réessaie dans quelques minutes.",
+            "tempPasswordExpired": "Ton mot de passe provisoire a expiré. Demande à l'administrateur de le réinitialiser.",
+            "serverError": "Connexion impossible pour le moment. Réessaie plus tard.",
             "termsNotice": "En continuant, vous acceptez nos <terms>conditions d'utilisation</terms> et notre <privacy>politique de confidentialité</privacy>."
         },
-        "signup": {
-            "title": "Créer un compte",
-            "subtitle": "Rejoins l'aventure",
-            "email": "Email",
-            "emailPlaceholder": "m@example.com",
-            "username": "Nom d'utilisateur",
-            "usernamePlaceholder": "Aragorn",
-            "password": "Mot de passe",
-            "passwordHint": "8 caractères min. avec majuscule, minuscule, chiffre et caractère spécial.",
-            "confirmPassword": "Confirmer le mot de passe",
-            "submit": "Créer mon compte",
-            "submitting": "Création...",
-            "successMessage": "Compte créé avec succès ! Redirection...",
-            "genericError": "Erreur lors de la création du compte.",
-            "hasAccount": "Déjà un compte ?",
-            "loginLink": "Se connecter"
+        "account": {
+            "title": "Mon compte",
+            "subtitle": "Change ton pseudo ou ton mot de passe. Ton mot de passe actuel est demandé pour confirmer.",
+            "forcedTitle": "Choisis ton mot de passe",
+            "forcedSubtitle": "Tu t'es connecté avec un mot de passe provisoire. Remplace-le pour accéder à l'application.",
+            "username": "Pseudo",
+            "usernameHint": "3 à 30 caractères : lettres sans accent, chiffres, point, tiret ou tiret bas. Sert à te connecter (attention aux majuscules).",
+            "currentPassword": "Mot de passe actuel",
+            "currentPasswordForced": "Mot de passe provisoire",
+            "newPassword": "Nouveau mot de passe",
+            "newPasswordOptional": "Nouveau mot de passe (facultatif)",
+            "newPasswordHint": "15 caractères minimum. Une phrase de passe (plusieurs mots) est idéale et facile à retenir.",
+            "confirmPassword": "Confirmer le nouveau mot de passe",
+            "submit": "Enregistrer",
+            "submitting": "Enregistrement...",
+            "success": "Identifiants mis à jour. Redirection...",
+            "genericError": "La mise à jour a échoué. Réessaie plus tard.",
+            "tooManyAttempts": "Trop de tentatives. Réessaie dans quelques minutes.",
+            "loading": "Chargement..."
         },
         "errors": {
-            "emailRequired": "Email requis",
-            "emailInvalid": "Format d'email invalide",
+            "usernameRequired": "Pseudo requis",
+            "usernameInvalid": "3 à 30 caractères : lettres sans accent, chiffres, point, tiret ou tiret bas",
             "passwordRequired": "Mot de passe requis",
-            "usernameRequired": "Nom d'utilisateur requis",
-            "passwordMinLength": "8 caractères minimum",
-            "passwordUppercase": "Au moins une majuscule",
-            "passwordLowercase": "Au moins une minuscule",
-            "passwordDigit": "Au moins un chiffre",
-            "passwordSpecial": "Au moins un caractère spécial",
-            "passwordMismatch": "Les mots de passe ne correspondent pas"
+            "currentPasswordRequired": "Mot de passe actuel requis",
+            "passwordMinLength": "15 caractères minimum",
+            "passwordMaxLength": "64 caractères maximum",
+            "passwordMismatch": "Les mots de passe ne correspondent pas",
+            "nothingToChange": "Aucune modification",
+            "usernameMustChange": "Ton pseudo actuel ne respecte pas les règles : choisis-en un nouveau (3 à 30 caractères, lettres sans accent, chiffres, point, tiret ou tiret bas)"
+        },
+        "serverErrors": {
+            "CURRENT_PASSWORD_INVALID": "Mot de passe actuel incorrect.",
+            "TEMP_PASSWORD_EXPIRED": "Ton mot de passe provisoire a expiré. Demande à l'administrateur de le réinitialiser.",
+            "PASSWORD_CHANGE_REQUIRED": "Choisis un nouveau mot de passe.",
+            "NOTHING_TO_CHANGE": "Aucune modification.",
+            "USERNAME_INVALID": "Pseudo invalide : 3 à 30 caractères, lettres sans accent, chiffres, point, tiret ou tiret bas.",
+            "USERNAME_TAKEN": "Ce pseudo est déjà pris.",
+            "PASSWORD_TOO_SHORT": "Le mot de passe doit contenir au moins 15 caractères.",
+            "PASSWORD_TOO_LONG": "Le mot de passe ne doit pas dépasser 64 caractères.",
+            "PASSWORD_COMMON": "Ce mot de passe est trop courant ou trop prévisible.",
+            "PASSWORD_CONTAINS_USERNAME": "Le mot de passe ne doit pas contenir le pseudo.",
+            "PASSWORD_UNCHANGED": "Le nouveau mot de passe doit être différent de l'actuel.",
+            "USERNAME_MUST_CHANGE": "Ton pseudo actuel ne respecte pas les règles : choisis-en un nouveau pour enregistrer."
         }
     },
     "game": {

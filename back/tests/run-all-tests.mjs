@@ -20,6 +20,11 @@ const colors = {
 // Tests à exécuter dans l'ordre
 const tests = [
     {
+        name: 'Accounts (console, login, credentials, migration)',
+        file: 'integration/accounts.test.mjs',
+        description: 'Self-contained: own server and throwaway databases'
+    },
+    {
         name: 'Create Test User',
         file: 'test-create-user.mjs',
         description: 'Setup test user in database'

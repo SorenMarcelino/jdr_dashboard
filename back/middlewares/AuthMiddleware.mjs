@@ -1,5 +1,5 @@
 import { User } from '../models/UserModel.mjs';
-import { verifyAccessToken, verifyRefreshToken, hashToken } from "../utils/SecretToken.mjs";
+import { verifyAccessToken, verifyRefreshToken, hashToken, isTokenVersionStale } from "../utils/SecretToken.mjs";
 import logger from "../utils/logger.mjs";
 
 async function userFromAccessToken(token) {
@@ -11,7 +11,9 @@ async function userFromAccessToken(token) {
         return null; // TOKEN_EXPIRED
     }
     if (!decoded) return null;
-    return User.findById(decoded.id).select('-password -refreshToken');
+    const user = await User.findById(decoded.id).select('-password -refreshToken');
+    if (!user || isTokenVersionStale(decoded, user)) return null;
+    return user;
 }
 
 // Session encore valide côté refresh token (signature, expiration, et
@@ -50,7 +52,7 @@ export const userVerification = async (req, res) => {
             user: {
                 id: user._id,
                 username: user.username,
-                email: user.email,
+                mustChangePassword: Boolean(user.mustChangePassword),
             },
         });
     } catch (error) {
@@ -59,8 +61,10 @@ export const userVerification = async (req, res) => {
     }
 };
 
-// Middleware pour protéger les routes
-export const requireAuth = async (req, res, next) => {
+// Middleware pour protéger les routes. Un compte au mot de passe provisoire
+// n'accède à rien d'autre qu'au changement d'identifiants (403
+// PASSWORD_CHANGE_REQUIRED, que le front redirige vers /account).
+const authenticateRequest = ({ allowPendingPasswordChange }) => async (req, res, next) => {
     try {
         const { accessToken } = req.cookies;
 
@@ -88,6 +92,23 @@ export const requireAuth = async (req, res, next) => {
             });
         }
 
+        // Mot de passe changé ou réinitialisé depuis l'émission du token.
+        if (isTokenVersionStale(decoded, user)) {
+            return res.status(401).json({
+                message: 'Session revoked',
+                success: false,
+                code: 'SESSION_REVOKED'
+            });
+        }
+
+        if (user.mustChangePassword && !allowPendingPasswordChange) {
+            return res.status(403).json({
+                message: 'Password change required',
+                success: false,
+                code: 'PASSWORD_CHANGE_REQUIRED'
+            });
+        }
+
         req.user = user;
         next();
     } catch (error) {
@@ -106,3 +127,9 @@ export const requireAuth = async (req, res, next) => {
         });
     }
 };
+
+export const requireAuth = authenticateRequest({ allowPendingPasswordChange: false });
+
+// Réservé au changement d'identifiants : seule route ouverte à un compte qui
+// doit encore remplacer son mot de passe provisoire.
+export const requireAuthAllowingPasswordChange = authenticateRequest({ allowPendingPasswordChange: true });

@@ -38,17 +38,18 @@ type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 let refreshPromise: Promise<unknown> | null = null;
 let authRefreshFailed = false;
 let redirectedToLogin = false;
+let redirectedToAccount = false;
 
 // À appeler après un login réussi pour réarmer le mécanisme de refresh.
 export function resetAuthState() {
     authRefreshFailed = false;
     redirectedToLogin = false;
+    redirectedToAccount = false;
     refreshPromise = null;
 }
 
 const isAuthEndpoint = (url: string) =>
     url.includes("/auth/login") ||
-    url.includes("/auth/signup") ||
     url.includes("/auth/refresh") ||
     url.includes("/auth/verify") ||
     url.includes("/auth/logout");
@@ -97,6 +98,19 @@ axios.interceptors.response.use(
                 }
                 return Promise.reject(refreshError);
             }
+        }
+
+        // Mot de passe provisoire pas encore remplacé : le serveur refuse tout
+        // le reste, on envoie vers le formulaire de changement.
+        if (
+            status === 403 &&
+            (error.response?.data as { code?: string } | undefined)?.code === "PASSWORD_CHANGE_REQUIRED" &&
+            typeof window !== "undefined" &&
+            !redirectedToAccount &&
+            !window.location.pathname.startsWith("/account")
+        ) {
+            redirectedToAccount = true;
+            window.location.href = "/account";
         }
 
         return Promise.reject(error);

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import axios from "axios";
 import { useTranslations } from 'next-intl';
@@ -26,6 +27,8 @@ export function Navbar({ game }: { game?: NavbarGame }) {
     const [username, setUsername] = useState("");
     const [authState, setAuthState] = useState<AuthState>("pending");
     const t = useTranslations("navbar");
+    const pathname = usePathname();
+    const router = useRouter();
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -38,6 +41,11 @@ export function Navbar({ game }: { game?: NavbarGame }) {
                 if (data.status) {
                     setUsername(data.user.username);
                     setAuthState("authenticated");
+                    // Mot de passe provisoire : rien d'autre n'est accessible
+                    // tant qu'il n'est pas remplacé.
+                    if (data.user.mustChangePassword && !pathname.startsWith("/account")) {
+                        router.replace("/account");
+                    }
                 } else {
                     setAuthState("anonymous");
                 }
@@ -51,7 +59,7 @@ export function Navbar({ game }: { game?: NavbarGame }) {
             }
         };
         fetchUser();
-    }, []);
+    }, [pathname, router]);
 
     const handleLogout = async () => {
         try {
@@ -87,7 +95,13 @@ export function Navbar({ game }: { game?: NavbarGame }) {
             <div className="flex items-center gap-3">
                 {authState === "authenticated" && (
                     <>
-                        <span className="text-sm text-muted-foreground">{t("greeting", { username })}</span>
+                        <Link
+                            href="/account"
+                            title={t("account")}
+                            className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+                        >
+                            {t("greeting", { username })}
+                        </Link>
                         <Button size="sm" onClick={handleLogout}>
                             {t("logout")}
                         </Button>

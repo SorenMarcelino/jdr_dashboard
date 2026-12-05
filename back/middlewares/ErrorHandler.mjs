@@ -50,8 +50,16 @@ export const errorHandler = (err, req, res, next) => {
             ? 'Internal server error'
             : err.message || 'Internal server error';
 
+    // Erreurs métier (4xx) : code machine et erreurs par champ, si présents.
+    const details = {};
+    if (status < 500) {
+        if (typeof err.code === 'string') details.code = err.code;
+        if (Array.isArray(err.errors)) details.errors = err.errors;
+    }
+
     res.status(status).json({
         success: false,
-        message
+        message,
+        ...details
     });
 };

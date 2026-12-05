@@ -44,6 +44,8 @@ const io = new SocketIOServer(server, {
     },
 });
 setupSocketHandlers(io);
+// Accessible aux contrôleurs (déconnexion des sockets après changement de mot de passe).
+app.set('io', io);
 
 app.use(
     cors({
@@ -84,17 +86,15 @@ const limiter = rateLimit({
     message: 'Too many requests, please try again later.',
     skip: (req) =>
         req.path === '/auth/login' ||
-        req.path === '/auth/signup' ||
         req.path === '/auth/refresh',
 });
 
 const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 20, // Limite stricte pour login/signup uniquement
+    max: 20, // Limite stricte pour le login
     message: 'Too many authentification attempts, please try again later.'
 });
 app.use('/auth/login', authLimiter);
-app.use('/auth/signup', authLimiter);
 
 // Le refresh est appelé fréquemment par les sessions légitimes : on ne compte
 // que les tentatives ÉCHOUÉES (token invalide), pour bloquer l'abus sans

@@ -23,11 +23,13 @@ const getRefreshTokenKey = () => {
     return key;
 };
 
-// Access token (durée configurable)
-export const createAccessToken = (id) => {
+// Access token (durée configurable). `v` = tokenVersion du compte au moment
+// de l'émission : requireAuth refuse un token dont la version est dépassée
+// (mot de passe changé ou réinitialisé depuis).
+export const createAccessToken = (id, version = 0) => {
     if (!id) throw new Error('User ID is required');
 
-    return jwt.sign({ id }, getTokenKey(), { expiresIn: parseInt(process.env.ACCESS_TOKEN_EXPIRY) || 1800 });
+    return jwt.sign({ id, v: version }, getTokenKey(), { expiresIn: parseInt(process.env.ACCESS_TOKEN_EXPIRY) || 1800 });
 }
 
 // Check Access Token
@@ -66,3 +68,8 @@ export const verifyRefreshToken = (token) => {
         return null;
     }
 }
+
+// Le token a-t-il été émis avant le dernier changement de mot de passe ?
+// Les tokens antérieurs à l'introduction de `v` valent version 0.
+export const isTokenVersionStale = (decoded, user) =>
+    (decoded?.v ?? 0) !== (user?.tokenVersion ?? 0);

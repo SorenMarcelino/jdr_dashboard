@@ -6,18 +6,16 @@ dotenv.config({ path: '.env.test' });
 
 console.log('🔍 Debug - Environment variables:');
 console.log('   MONGODB_URI:', process.env.MONGODB_URI ? '✅ Set' : '❌ UNDEFINED');
-console.log('   TEST_USER_EMAIL:', process.env.TEST_USER_EMAIL || '❌ UNDEFINED');
+console.log('   TEST_USER_USERNAME:', process.env.TEST_USER_USERNAME || 'testUser (défaut)');
 console.log('   TEST_USER_PASSWORD:', process.env.TEST_USER_PASSWORD || '❌ UNDEFINED');
 console.log('');
 
 const TEST_USER = {
-    email: process.env.TEST_USER_EMAIL,
-    username: 'testUser',
+    username: process.env.TEST_USER_USERNAME || 'testUser',
     password: process.env.TEST_USER_PASSWORD
 };
 
 console.log('🔍 Debug - TEST_USER object:');
-console.log('   email:', TEST_USER.email);
 console.log('   username:', TEST_USER.username);
 console.log('   password:', TEST_USER.password);
 console.log('');
@@ -30,11 +28,11 @@ async function testCreateUser() {
 
         // Vérifier si l'utilisateur existe déjà
         console.log('🔍 Checking if user already exists...');
-        const existingUser = await User.findOne({ email: TEST_USER.email });
+        const existingUser = await User.findOne({ username: TEST_USER.username });
 
         if (existingUser) {
             console.log('⚠️  User already exists, deleting...');
-            await User.deleteOne({ email: TEST_USER.email });
+            await User.deleteOne({ username: TEST_USER.username });
             console.log('✅ Existing user deleted\n');
         } else {
             console.log('ℹ️  No existing user found\n');
@@ -42,7 +40,6 @@ async function testCreateUser() {
 
         // Créer l'utilisateur de test
         console.log('🔨 Creating test user...');
-        console.log('   Email:', TEST_USER.email);
         console.log('   Username:', TEST_USER.username);
         console.log('   Password:', TEST_USER.password ? '***' : '❌ UNDEFINED');
         console.log('');
@@ -50,18 +47,17 @@ async function testCreateUser() {
         const newUser = await User.create(TEST_USER);
         console.log('✅ User created successfully!');
         console.log('   ID:', newUser._id);
-        console.log('   Email:', newUser.email);
         console.log('   Username:', newUser.username);
         console.log('   Password hash:', newUser.password ? newUser.password.substring(0, 20) + '...' : '❌ NO PASSWORD');
         console.log('');
 
         // Vérifier que l'utilisateur est bien dans la DB
         console.log('🔍 Verifying user in database...');
-        const verifyUser = await User.findOne({ email: TEST_USER.email });
+        const verifyUser = await User.findOne({ username: TEST_USER.username });
 
         if (verifyUser) {
             console.log('✅ User verified in database!');
-            console.log('   Email:', verifyUser.email);
+            console.log('   Username:', verifyUser.username);
         } else {
             console.error('❌ ERROR: User NOT found in database after creation!');
         }

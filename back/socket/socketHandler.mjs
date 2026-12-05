@@ -1,4 +1,4 @@
-import { verifyAccessToken } from "../utils/SecretToken.mjs";
+import { verifyAccessToken, isTokenVersionStale } from "../utils/SecretToken.mjs";
 import { User } from "../models/UserModel.mjs";
 import { Game } from "../models/GameModel.mjs";
 import { Message } from "../models/MessageModel.mjs";
@@ -166,6 +166,17 @@ async function resolveRecipient(game, senderId, recipientId) {
     return User.findById(recipientId).select("username");
 }
 
+// Coupe les connexions temps réel d'un compte (changement de mot de passe) :
+// requireAuth refuse déjà ses anciens tokens, mais un socket ouvert ne
+// repasse pas par l'authentification.
+export async function disconnectUserSockets(io, userId) {
+    const uid = userId.toString();
+    const sockets = await io.fetchSockets();
+    for (const socket of sockets) {
+        if (socket.data.userId === uid) socket.disconnect(true);
+    }
+}
+
 export function setupSocketHandlers(io) {
     // Auth middleware
     io.use(async (socket, next) => {
@@ -185,6 +196,14 @@ export function setupSocketHandlers(io) {
             const user = await User.findById(decoded.id).select("-password -refreshToken");
             if (!user) {
                 return next(new Error("User not found"));
+            }
+            // Mêmes règles que requireAuth : session révoquée par un
+            // changement de mot de passe, ou mot de passe provisoire à changer.
+            if (isTokenVersionStale(decoded, user)) {
+                return next(new Error("Session revoked"));
+            }
+            if (user.mustChangePassword) {
+                return next(new Error("Password change required"));
             }
 
             socket.user = user;

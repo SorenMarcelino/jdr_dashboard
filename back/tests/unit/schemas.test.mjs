@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-    signupSchema,
     loginSchema,
+    updateCredentialsSchema,
     createGameSchema,
     joinGameSchema,
     reorderScenariosSchema,
@@ -13,23 +13,28 @@ import {
     savedColorsSchema,
 } from "../../validation/schemas.mjs";
 
-test("signupSchema accepts valid payload", () => {
-    const r = signupSchema.safeParse({
-        email: "user@example.com",
-        username: "Aragorn",
-        password: "longenough",
-    });
-    assert.ok(r.success);
+test("loginSchema requires username and password", () => {
+    assert.ok(loginSchema.safeParse({ username: "Soren", password: "x" }).success);
+    assert.ok(!loginSchema.safeParse({ username: "Soren" }).success);
+    assert.ok(!loginSchema.safeParse({ username: "", password: "x" }).success);
 });
 
-test("signupSchema rejects bad email and short password", () => {
-    assert.ok(!signupSchema.safeParse({ email: "x", username: "a", password: "longenough" }).success);
-    assert.ok(!signupSchema.safeParse({ email: "u@e.com", username: "a", password: "short" }).success);
+test("loginSchema keeps the username as typed (case-sensitive login)", () => {
+    const r = loginSchema.safeParse({ username: "Soren", password: "x" });
+    assert.equal(r.data.username, "Soren");
 });
 
-test("loginSchema requires email and password", () => {
-    assert.ok(loginSchema.safeParse({ email: "u@e.com", password: "x" }).success);
-    assert.ok(!loginSchema.safeParse({ email: "u@e.com" }).success);
+test("loginSchema no longer accepts an email-only payload", () => {
+    assert.ok(!loginSchema.safeParse({ email: "u@e.com", password: "x" }).success);
+});
+
+test("updateCredentialsSchema requires the current password", () => {
+    assert.ok(updateCredentialsSchema.safeParse({ currentPassword: "x", newPassword: "y" }).success);
+    assert.ok(!updateCredentialsSchema.safeParse({ newPassword: "y" }).success);
+});
+
+test("updateCredentialsSchema rejects unknown fields", () => {
+    assert.ok(!updateCredentialsSchema.safeParse({ currentPassword: "x", email: "u@e.com" }).success);
 });
 
 test("createGameSchema requires name and characterSheet", () => {
