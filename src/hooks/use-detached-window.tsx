@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 // Copie dans la popup toutes les feuilles de style du document parent
@@ -25,53 +25,74 @@ function copyTheme(source: Document, target: Document) {
     target.body.className = source.body.className;
 }
 
-type Props = {
-    children: ReactNode;
-    title: string;
-    width?: number;
-    height?: number;
-    /** Appelé quand la fenêtre est fermée (par l'utilisateur ou bloquée). */
-    onClose?: () => void;
+/** Fenêtre ouverte par openDetachedWindow, prête à recevoir un portail. */
+export type DetachedWindow = {
+    popup: Window;
+    mount: HTMLElement;
 };
 
-// Rend `children` dans une vraie fenêtre navigateur via window.open +
-// createPortal : React reste réconcilié depuis la fenêtre parente (contexts,
-// sockets et état continuent de fonctionner), aucun script n'est injecté
-// dans la popup (compatible CSP nonce). À l'unmount, la popup est fermée.
-export function DetachedWindowPortal({
-    children,
+/**
+ * Ouvre une fenêtre navigateur vide et y prépare le rendu (styles, thème,
+ * point de montage). À appeler dans le gestionnaire du clic : le navigateur
+ * n'autorise une popup que pendant le geste de l'utilisateur, et une seule
+ * par geste. Ouvrir dans un effet échoue en dev : le Strict Mode de React
+ * rejoue l'effet, et la seconde ouverture est bloquée.
+ * Retourne null si le navigateur a bloqué la popup.
+ */
+export function openDetachedWindow({
     title,
     width = 520,
     height = 640,
-    onClose,
-}: Props) {
-    const [container, setContainer] = useState<HTMLElement | null>(null);
+}: {
+    title: string;
+    width?: number;
+    height?: number;
+}): DetachedWindow | null {
+    const popup = window.open("", "_blank", `width=${width},height=${height},popup=yes`);
+    if (!popup) return null;
+
+    popup.document.title = title;
+    copyStyles(document, popup.document);
+    copyTheme(document, popup.document);
+
+    popup.document.body.style.margin = "0";
+    const mount = popup.document.createElement("div");
+    mount.style.height = "100vh";
+    popup.document.body.appendChild(mount);
+    return { popup, mount };
+}
+
+type Props = {
+    children: ReactNode;
+    /** Fenêtre ouverte par openDetachedWindow. */
+    detachedWindow: DetachedWindow;
+    title: string;
+    /** Appelé quand l'utilisateur ferme la fenêtre. */
+    onClose?: () => void;
+};
+
+// Rend `children` dans une fenêtre ouverte par openDetachedWindow, via
+// createPortal : React reste réconcilié depuis la fenêtre parente (contexts,
+// sockets et état continuent de fonctionner), aucun script n'est injecté
+// dans la popup (compatible CSP nonce). Le portail n'ouvre ni ne ferme la
+// fenêtre : c'est l'affaire de son propriétaire (BentoGrid), un démontage
+// rejoué par le Strict Mode ne doit pas la fermer.
+export function DetachedWindowPortal({ children, detachedWindow, title, onClose }: Props) {
+    const { popup, mount } = detachedWindow;
     // Ref pour que la fermeture tardive appelle toujours le dernier callback.
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
 
+    // Le titre suit celui du widget (ex : fiche d'un autre joueur).
     useEffect(() => {
-        const popup = window.open(
-            "",
-            "_blank",
-            `width=${width},height=${height},popup=yes`
-        );
-        if (!popup) {
-            // Popup bloquée par le navigateur → on re-docke immédiatement.
+        if (!popup.closed) popup.document.title = title;
+    }, [popup, title]);
+
+    useEffect(() => {
+        if (popup.closed) {
             onCloseRef.current?.();
             return;
         }
-
-        popup.document.title = title;
-        copyStyles(document, popup.document);
-        copyTheme(document, popup.document);
-
-        popup.document.body.style.margin = "0";
-        const mount = popup.document.createElement("div");
-        mount.style.height = "100vh";
-        popup.document.body.appendChild(mount);
-        setContainer(mount);
-
         // Détection de fermeture : pagehide couvre la fermeture normale, le
         // poller couvre les cas où l'event ne se déclenche pas (ex : fermé
         // pendant que l'onglet parent est en arrière-plan).
@@ -87,11 +108,8 @@ export function DetachedWindowPortal({
         return () => {
             window.clearInterval(closePoller);
             popup.removeEventListener("pagehide", handlePageHide);
-            setContainer(null);
-            popup.close();
         };
-    }, [title, width, height]);
+    }, [popup]);
 
-    if (!container) return null;
-    return createPortal(children, container);
+    return createPortal(children, mount);
 }

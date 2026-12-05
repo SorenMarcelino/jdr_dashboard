@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import { GridLayout, type Layout, type LayoutItem } from "react-grid-layout";
-import { DetachedWindowPortal } from "@/hooks/use-detached-window";
+import { DetachedWindowPortal, openDetachedWindow, type DetachedWindow } from "@/hooks/use-detached-window";
 import { useTranslations } from "next-intl";
 import { useGameSkin } from "@/themes/game-skin-context";
 
@@ -90,10 +90,22 @@ function BentoWidgetShell({
 export function BentoGrid({ items, storageKey }: Props) {
     const containerRef = useRef<HTMLDivElement>(null);
     const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
-    // Widgets détachés dans une fenêtre navigateur : retirés du grid (qui
-    // reflow) et rendus via DetachedWindowPortal. Fermer la fenêtre les
-    // réintègre à leur place (leur layout est conservé).
-    const [detachedIds, setDetachedIds] = useState<Set<string>>(new Set());
+    // Widgets détachés dans une fenêtre navigateur (id → fenêtre) : retirés du
+    // grid (qui reflow) et rendus via DetachedWindowPortal. Fermer la fenêtre
+    // les réintègre à leur place (leur layout est conservé).
+    const [detached, setDetached] = useState<ReadonlyMap<string, DetachedWindow>>(new Map());
+    // Dernières fenêtres ouvertes, pour les fermer hors du rendu.
+    const detachedRef = useRef(detached);
+    useEffect(() => {
+        detachedRef.current = detached;
+    }, [detached]);
+    // Quitter le plateau ferme les fenêtres détachées.
+    useEffect(
+        () => () => {
+            detachedRef.current.forEach(({ popup }) => popup.close());
+        },
+        []
+    );
     // Cadre des widgets : fourni par le skin de l'univers s'il en a un.
     const SkinShell = useGameSkin().WidgetShell;
 
@@ -154,13 +166,26 @@ export function BentoGrid({ items, storageKey }: Props) {
         40
     );
 
+    // Identifiants des widgets, en chaîne : stable d'un rendu à l'autre alors
+    // que `items` est recréé à chaque rendu de la page.
+    const itemIds = items.map((item) => item.id).join("\n");
+
     const handleLayoutChange = useCallback(
         (newLayout: Layout) => {
+            // GridLayout peut signaler un layout en retard d'un rendu, qui ne
+            // contient pas les widgets actuellement dans la grille (ex : un
+            // widget détaché puis réintégré dans le même rendu). L'enregistrer
+            // le lui renverrait comme prop : les deux se renverraient alors
+            // deux layouts à l'infini (« Maximum update depth exceeded »).
+            const docked = itemIds.split("\n").filter((id) => !detached.has(id));
+            const reported = new Set(newLayout.map((l) => l.i));
+            if (reported.size !== docked.length || !docked.every((id) => reported.has(id))) return;
+
             // Le grid ne connaît que les widgets visibles : on réinjecte les
             // layouts des widgets détachés pour ne pas les perdre (ni en état
             // ni en localStorage) — ils reprennent leur place au re-dock.
             setLayout((prev) => {
-                const detachedEntries = prev.filter((l) => detachedIds.has(l.i));
+                const detachedEntries = prev.filter((l) => detached.has(l.i));
                 const merged = [...newLayout, ...detachedEntries];
                 // Rien n'a bougé : on garde la même référence, sinon le cycle
                 // GridLayout → onLayoutChange → setLayout → mesure peut boucler.
@@ -171,17 +196,25 @@ export function BentoGrid({ items, storageKey }: Props) {
                 return merged;
             });
         },
-        [storageKey, detachedIds]
+        [storageKey, detached, itemIds]
     );
 
-    const detachItem = useCallback((id: string) => {
-        setDetachedIds((prev) => new Set(prev).add(id));
+    // La fenêtre s'ouvre ici, pendant le clic : hors du geste de
+    // l'utilisateur (dans un effet), le navigateur peut la bloquer.
+    const detachItem = useCallback((id: string, title: string) => {
+        const win = openDetachedWindow({ title });
+        // Popup bloquée : le widget reste dans la grille.
+        if (!win) return;
+        setDetached((prev) => new Map(prev).set(id, win));
     }, []);
 
     const reattachItem = useCallback((id: string) => {
-        setDetachedIds((prev) => {
+        // Fenêtre encore ouverte mais vidée (ex : rechargée) : on la ferme.
+        const popup = detachedRef.current.get(id)?.popup;
+        if (popup && !popup.closed) popup.close();
+        setDetached((prev) => {
             if (!prev.has(id)) return prev;
-            const next = new Set(prev);
+            const next = new Map(prev);
             next.delete(id);
             return next;
         });
@@ -191,13 +224,12 @@ export function BentoGrid({ items, storageKey }: Props) {
         return <div ref={containerRef} className="h-full w-full" />;
     }
 
-    const dockedItems = items.filter((item) => !detachedIds.has(item.id));
-    const detachedItems = items.filter((item) => detachedIds.has(item.id));
+    const dockedItems = items.filter((item) => !detached.has(item.id));
 
     return (
         <div ref={containerRef} className="h-full w-full overflow-auto">
             <GridLayout
-                layout={layout.filter((l) => !detachedIds.has(l.i))}
+                layout={layout.filter((l) => !detached.has(l.i))}
                 width={containerSize.width}
                 gridConfig={{
                     cols: COLS,
@@ -221,7 +253,7 @@ export function BentoGrid({ items, storageKey }: Props) {
                                 index={items.indexOf(item)}
                                 title={item.title}
                                 headerRight={item.headerRight}
-                                onDetach={() => detachItem(item.id)}
+                                onDetach={() => detachItem(item.id, item.title)}
                             >
                                 {item.content}
                             </SkinShell>
@@ -229,7 +261,7 @@ export function BentoGrid({ items, storageKey }: Props) {
                             <BentoWidgetShell
                                 title={item.title}
                                 headerRight={item.headerRight}
-                                onDetach={() => detachItem(item.id)}
+                                onDetach={() => detachItem(item.id, item.title)}
                             >
                                 {item.content}
                             </BentoWidgetShell>
@@ -240,23 +272,28 @@ export function BentoGrid({ items, storageKey }: Props) {
 
             {/* Widgets détachés : rendus dans leur propre fenêtre navigateur,
                 React reste réconcilié depuis la fenêtre parente. */}
-            {detachedItems.map((item) => (
-                <DetachedWindowPortal
-                    key={item.id}
-                    title={item.title}
-                    onClose={() => reattachItem(item.id)}
-                >
-                    {SkinShell ? (
-                        <SkinShell id={item.id} index={items.indexOf(item)} title={item.title} detached>
-                            {item.content}
-                        </SkinShell>
-                    ) : (
-                        <div className="h-full bg-background text-foreground overflow-auto">
-                            {item.content}
-                        </div>
-                    )}
-                </DetachedWindowPortal>
-            ))}
+            {items.map((item) => {
+                const detachedWindow = detached.get(item.id);
+                if (!detachedWindow) return null;
+                return (
+                    <DetachedWindowPortal
+                        key={item.id}
+                        detachedWindow={detachedWindow}
+                        title={item.title}
+                        onClose={() => reattachItem(item.id)}
+                    >
+                        {SkinShell ? (
+                            <SkinShell id={item.id} index={items.indexOf(item)} title={item.title} detached>
+                                {item.content}
+                            </SkinShell>
+                        ) : (
+                            <div className="h-full bg-background text-foreground overflow-auto">
+                                {item.content}
+                            </div>
+                        )}
+                    </DetachedWindowPortal>
+                );
+            })}
         </div>
     );
 }
