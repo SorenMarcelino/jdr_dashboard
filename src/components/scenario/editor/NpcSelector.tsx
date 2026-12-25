@@ -3,7 +3,9 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { Search } from "lucide-react";
+import { NpcCategoryBadge } from "@/components/scenario/NpcCategoryBadge";
 import { API_URL } from "@/lib/api";
+import { matchesSearch, sortNpcs } from "@/lib/npc-categories";
 
 const API = API_URL;
 
@@ -14,6 +16,7 @@ type NpcSheet = {
     systemId: string;
     isNpc?: boolean;
     npcName?: string;
+    npcCategory?: string;
 };
 
 type Props = {
@@ -47,11 +50,11 @@ export function NpcSelector({ gameId, onSelect, onClose }: Props) {
         return "Sans nom";
     };
 
-    const npcSheets = sheets.filter((s) => s.isNpc);
+    const npcSheets = sortNpcs(sheets.filter((s) => s.isNpc));
     const playerSheets = sheets.filter((s) => !s.isNpc);
 
     const filterBySearch = (list: NpcSheet[]) =>
-        list.filter((s) => getSheetName(s).toLowerCase().includes(search.toLowerCase()));
+        list.filter((s) => matchesSearch([getSheetName(s), s.npcCategory], search));
 
     const filteredNpc = filterBySearch(npcSheets);
     const filteredPlayers = filterBySearch(playerSheets);
@@ -62,12 +65,8 @@ export function NpcSelector({ gameId, onSelect, onClose }: Props) {
             onClick={() => onSelect(sheet._id, getSheetName(sheet))}
             className="w-full text-left px-3 py-2 text-sm rounded hover:bg-muted transition-colors flex items-center gap-2"
         >
-            <span>{getSheetName(sheet)}</span>
-            {sheet.isNpc && (
-                <span className="text-[0.625rem] bg-muted-foreground/10 text-muted-foreground px-1.5 py-0.5 rounded font-medium">
-                    PNJ
-                </span>
-            )}
+            <span className="min-w-0 truncate">{getSheetName(sheet)}</span>
+            {sheet.isNpc && <NpcCategoryBadge category={sheet.npcCategory} fallback="PNJ" />}
         </button>
     );
 

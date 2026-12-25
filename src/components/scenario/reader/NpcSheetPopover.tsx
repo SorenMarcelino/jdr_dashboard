@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { X } from "lucide-react";
+import { NpcCategoryBadge } from "@/components/scenario/NpcCategoryBadge";
 import { API_URL } from "@/lib/api";
 
 const API = API_URL;
@@ -20,6 +21,7 @@ type SheetData = {
     values: Record<string, unknown>;
     isNpc?: boolean;
     npcName?: string;
+    npcCategory?: string;
 };
 
 export function NpcSheetPopover({ gameId, sheetId, npcName, onClose }: Props) {
@@ -57,9 +59,7 @@ export function NpcSheetPopover({ gameId, sheetId, npcName, onClose }: Props) {
                 <div className="flex items-center justify-between p-4 border-b">
                     <h3 className="text-sm font-bold flex items-center gap-2">
                         {npcName}
-                        {sheet?.isNpc && (
-                            <span className="text-[0.625rem] bg-muted px-1.5 py-0.5 rounded font-normal text-muted-foreground">PNJ</span>
-                        )}
+                        {sheet?.isNpc && <NpcCategoryBadge category={sheet.npcCategory} fallback="PNJ" />}
                     </h3>
                     <button onClick={onClose} className="p-1 hover:bg-muted rounded transition-colors">
                         <X size={16} />

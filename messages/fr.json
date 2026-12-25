@@ -279,6 +279,15 @@
             "notFound": "Scénario introuvable",
             "fallbackTitle": "Scénario"
         },
+        "npc": {
+            "categoryLabel": "Catégorie",
+            "categoryPlaceholder": "ex : Humain, Troll, Fée...",
+            "search": "Rechercher un nom ou une catégorie...",
+            "viewList": "Liste",
+            "viewByCategory": "Par catégorie",
+            "noCategory": "Sans catégorie",
+            "noResults": "Aucun PNJ trouvé"
+        },
         "list": {
             "heading": "Scénarios",
             "newScenario": "Nouveau scénario",

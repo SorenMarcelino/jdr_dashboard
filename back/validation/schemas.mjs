@@ -136,12 +136,14 @@ export const updateSheetSchema = z.object({
 
 export const createNpcSheetSchema = z.object({
     npcName: z.string().trim().min(1, "Le nom du PNJ est requis.").max(120),
+    npcCategory: z.string().trim().max(80).optional(),
     systemId: z.string().trim().min(1).optional(),
     values: freeObject.optional(),
 });
 
 export const updateNpcSheetSchema = z.object({
     npcName: z.string().trim().min(1).max(120).optional(),
+    npcCategory: z.string().trim().max(80).optional(),
     values: freeObject.optional(),
 });
 

@@ -12,6 +12,8 @@ import {
     reorderKnowledgeEntriesSchema,
     savedColorsSchema,
     readingPreferencesSchema,
+    createNpcSheetSchema,
+    updateNpcSheetSchema,
 } from "../../validation/schemas.mjs";
 
 test("loginSchema requires username and password", () => {
@@ -156,4 +158,17 @@ test("readingPreferencesSchema rejects unknown options and fields", () => {
 test("readingPreferencesSchema requires every field", () => {
     const { highContrast, ...partial } = validReadingPreferences;
     assert.ok(!readingPreferencesSchema.safeParse(partial).success);
+});
+
+test("NPC sheet schemas accept an optional trimmed category", () => {
+    for (const [schema, base] of [
+        [createNpcSheetSchema, { npcName: "Grumsh" }],
+        [updateNpcSheetSchema, {}],
+    ]) {
+        assert.equal(schema.parse({ ...base, npcCategory: " Troll " }).npcCategory, "Troll");
+        assert.equal(schema.parse({ ...base, npcCategory: "" }).npcCategory, "");
+        assert.equal(schema.parse(base).npcCategory, undefined);
+        assert.ok(schema.safeParse({ ...base, npcCategory: "x".repeat(80) }).success);
+        assert.ok(!schema.safeParse({ ...base, npcCategory: "x".repeat(81) }).success);
+    }
 });

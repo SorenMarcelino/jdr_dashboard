@@ -144,7 +144,7 @@ export async function getNpcSheets(req, res, next) {
 export async function createNpcSheet(req, res, next) {
     try {
         const { gameId } = req.params;
-        const { npcName, values } = req.body;
+        const { npcName, npcCategory, values } = req.body;
 
         const game = await assertMJAccess(gameId, req.user._id);
 
@@ -159,6 +159,7 @@ export async function createNpcSheet(req, res, next) {
             systemId,
             isNpc: true,
             npcName: npcName.trim(),
+            npcCategory: npcCategory || "",
             values: values || {},
         });
         res.status(201).json({ success: true, sheet });
@@ -171,7 +172,7 @@ export async function createNpcSheet(req, res, next) {
 export async function updateNpcSheet(req, res, next) {
     try {
         const { gameId, sheetId } = req.params;
-        const { values, npcName } = req.body;
+        const { values, npcName, npcCategory } = req.body;
 
         await assertMJAccess(gameId, req.user._id);
 
@@ -182,6 +183,7 @@ export async function updateNpcSheet(req, res, next) {
 
         if (values !== undefined) sheet.values = values;
         if (npcName !== undefined) sheet.npcName = npcName;
+        if (npcCategory !== undefined) sheet.npcCategory = npcCategory;
         await sheet.save();
 
         res.json({ success: true, sheet });

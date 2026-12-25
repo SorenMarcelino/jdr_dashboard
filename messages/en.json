@@ -279,6 +279,15 @@
             "notFound": "Scenario not found",
             "fallbackTitle": "Scenario"
         },
+        "npc": {
+            "categoryLabel": "Category",
+            "categoryPlaceholder": "e.g. Human, Troll, Fairy...",
+            "search": "Search a name or category...",
+            "viewList": "List",
+            "viewByCategory": "By category",
+            "noCategory": "No category",
+            "noResults": "No NPC found"
+        },
         "list": {
             "heading": "Scenarios",
             "newScenario": "New scenario",

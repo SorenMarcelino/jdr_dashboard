@@ -6,6 +6,7 @@ const characterSheetInstanceSchema = new mongoose.Schema({
     systemId: { type: String, required: true },
     isNpc: { type: Boolean, default: false },
     npcName: { type: String, default: "" },
+    npcCategory: { type: String, trim: true, default: "" },
     values: { type: Map, of: mongoose.Schema.Types.Mixed, default: {} },
 }, { timestamps: true });
 
