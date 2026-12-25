@@ -7,6 +7,7 @@ import { type DiceType } from "@/config/diceConfig";
 import { MessageList } from "./MessageList";
 import { ChatInput } from "./ChatInput";
 import { DiceBar } from "./DiceBar";
+import { RealDiceDialog } from "./RealDiceDialog";
 import { RecipientSelect } from "./RecipientSelect";
 import { useGameSkin } from "@/themes/game-skin-context";
 
@@ -67,6 +68,12 @@ export function ChatPanel({ gameId, currentUserId, gmUserId, members }: Props) {
                     disabled={!connected}
                 />
             )}
+            <RealDiceDialog
+                gameId={gameId}
+                players={isMJ ? recipients : []}
+                recipientId={recipientId}
+                connected={connected}
+            />
             <SkinDiceBar onRoll={handleRoll} disabled={!connected} />
             <SkinChatInput onSend={handleSend} disabled={!connected} />
         </div>

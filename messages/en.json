@@ -212,7 +212,39 @@
         "delete": "Delete message",
         "confirmDelete": "Delete permanently?",
         "confirm": "Delete",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "realDice": {
+            "open": "Real dice",
+            "title": "Enter a real roll",
+            "description": "Enter the value of each die rolled at the table.",
+            "roller": "Rolled by",
+            "me": "Me",
+            "publicNotice": "This roll will be public: a roll entered for a player is visible to the whole game.",
+            "die": "Die type",
+            "quantity": "Number of dice",
+            "less": "One die fewer",
+            "more": "One die more",
+            "results": "Results",
+            "value": "Result of die {index}",
+            "hint": "From 1 to {faces}.",
+            "hintD100": "From 1 to 100. “00” counts as 100.",
+            "total": "Total:",
+            "cancel": "Cancel",
+            "save": "Save",
+            "saving": "Saving…",
+            "badge": "real dice",
+            "badgeBy": "real dice · entered by {username}",
+            "errors": {
+                "rate_limited": "Too many actions in a row. Wait a few seconds, then try again.",
+                "not_member": "You are no longer part of this game.",
+                "invalid_roll": "These results don't match the chosen die.",
+                "invalid_roller": "Can't enter a roll for this player: they may have left the game.",
+                "invalid_recipient": "The recipient chosen in the chat is no longer available.",
+                "disconnected": "Connection lost. Try again once reconnected.",
+                "timeout": "The server didn't respond. Check whether the roll appears in the chat before trying again.",
+                "server_error": "The roll couldn't be saved. Try again."
+            }
+        }
     },
     "richText": {
         "toolbar": {

@@ -43,6 +43,10 @@ const messageSchema = new mongoose.Schema({
         quantity: Number,
         results: [Number],
         total: Number,
+        // Dés réels : résultats saisis à la main. Absent = lancer virtuel.
+        real: { type: Boolean, default: undefined },
+        // Nom du MJ quand il a saisi le lancer pour un joueur.
+        enteredByUsername: String,
     },
     tarot: {
         type: tarotDrawSchema,

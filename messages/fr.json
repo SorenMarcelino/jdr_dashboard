@@ -212,7 +212,39 @@
         "delete": "Supprimer le message",
         "confirmDelete": "Supprimer définitivement ?",
         "confirm": "Supprimer",
-        "cancel": "Annuler"
+        "cancel": "Annuler",
+        "realDice": {
+            "open": "Dés réels",
+            "title": "Saisir un lancer réel",
+            "description": "Entrez la valeur de chaque dé lancé à la table.",
+            "roller": "Lancé par",
+            "me": "Moi",
+            "publicNotice": "Ce lancer sera public : un lancer saisi pour un joueur est visible de toute la partie.",
+            "die": "Type de dé",
+            "quantity": "Nombre de dés",
+            "less": "Un dé de moins",
+            "more": "Un dé de plus",
+            "results": "Résultats",
+            "value": "Résultat du dé {index}",
+            "hint": "De 1 à {faces}.",
+            "hintD100": "De 1 à 100. « 00 » compte pour 100.",
+            "total": "Total :",
+            "cancel": "Annuler",
+            "save": "Enregistrer",
+            "saving": "Enregistrement…",
+            "badge": "dés réels",
+            "badgeBy": "dés réels · saisi par {username}",
+            "errors": {
+                "rate_limited": "Trop d'actions à la suite. Patientez quelques secondes, puis réessayez.",
+                "not_member": "Vous ne faites plus partie de cette partie.",
+                "invalid_roll": "Ces résultats ne correspondent pas au dé choisi.",
+                "invalid_roller": "Impossible de saisir un lancer pour ce joueur : il n'est peut-être plus dans la partie.",
+                "invalid_recipient": "Le destinataire choisi dans le chat n'est plus disponible.",
+                "disconnected": "Connexion perdue. Réessayez une fois reconnecté.",
+                "timeout": "Le serveur n'a pas répondu. Vérifiez si le lancer apparaît dans le chat avant de réessayer.",
+                "server_error": "Le lancer n'a pas pu être enregistré. Réessayez."
+            }
+        }
     },
     "richText": {
         "toolbar": {

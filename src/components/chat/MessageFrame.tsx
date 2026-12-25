@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Check, Lock, Trash2, X } from "lucide-react";
+import { Check, Hand, Lock, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ChatMessage } from "@/contexts/SocketContext";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,7 @@ type Props = {
 
 /**
  * Habillage commun à tous les messages, quel que soit le skin : mention
- * « privé » et action de suppression (MJ), avec confirmation en place.
+ * « privé », mention « dés réels » et action de suppression (MJ), avec confirmation en place.
  */
 export function MessageFrame({ message, isOwn, ownOnRight, onDelete, children }: Props) {
     const t = useTranslations("chat");
@@ -32,6 +32,14 @@ export function MessageFrame({ message, isOwn, ownOnRight, onDelete, children }:
                 <span className={cn("flex items-center gap-1 px-1 text-[0.625rem] font-medium text-primary", alignRight ? "self-end" : "self-start")}>
                     <Lock className="h-2.5 w-2.5" aria-hidden />
                     {isOwn ? t("privateTo", { username: message.recipientUsername ?? "" }) : t("privateForYou")}
+                </span>
+            )}
+            {message.diceRoll?.real && (
+                <span className={cn("flex items-center gap-1 px-1 text-[0.625rem] font-medium text-muted-foreground", alignRight ? "self-end" : "self-start")}>
+                    <Hand className="h-2.5 w-2.5" aria-hidden />
+                    {message.diceRoll.enteredByUsername
+                        ? t("realDice.badgeBy", { username: message.diceRoll.enteredByUsername })
+                        : t("realDice.badge")}
                 </span>
             )}
             {children}

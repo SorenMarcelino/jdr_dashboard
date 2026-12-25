@@ -5,6 +5,7 @@ import { Message } from "../models/MessageModel.mjs";
 import { GameStage } from "../models/GameStageModel.mjs";
 import { TarotSession } from "../models/TarotSessionModel.mjs";
 import { DICE_REGISTRY, rollDice } from "../config/diceRegistry.mjs";
+import { validateRealRoll } from "../utils/realDice.mjs";
 import { TAROT_SPREADS, drawCard, getTarotDeck, shuffleDeck } from "../config/tarotRegistry.mjs";
 import { tarotMessageFor, tarotStateFor } from "../services/tarotService.mjs";
 import { canSeeMessage, messageAudience, privacyFields } from "../services/messageService.mjs";
@@ -369,6 +370,69 @@ export function setupSocketHandlers(io) {
             }
         });
 
+        // Dés réels — seul cas où les résultats viennent du client : ils sont
+        // validés, marqués « réels » et affichés sans animation. Le MJ peut
+        // saisir pour un joueur (rollerId) ; le lancer est alors public, sinon
+        // il pourrait ne pas voir sa propre saisie.
+        socket.on("dice-roll-real", async (payload, ack) => {
+            const reply = typeof ack === "function" ? ack : () => {};
+            const fail = (code) => reply({ ok: false, code });
+            try {
+                if (!consumeRate()) return fail("rate_limited");
+
+                const { gameId, diceType, results, rollerId, recipientId } = payload ?? {};
+                const game = await getGameIfMember(gameId, socket.user._id);
+                if (!game) return fail("not_member");
+
+                const roll = validateRealRoll(diceType, results);
+                if (!roll) return fail("invalid_roll");
+
+                const selfId = socket.user._id.toString();
+                let roller = socket.user;
+                let recipient;
+                const forPlayer = rollerId !== undefined && rollerId !== null && rollerId !== selfId;
+                if (forPlayer) {
+                    const allowed =
+                        game.createdBy.toString() === selfId &&
+                        game.players.some((p) => p.toString() === rollerId);
+                    roller = allowed ? await User.findById(rollerId).select("username") : null;
+                    if (!roller) return fail("invalid_roller");
+                } else {
+                    recipient = await resolveRecipient(game, socket.user._id, recipientId);
+                    if (recipient === null) return fail("invalid_recipient");
+                }
+
+                const message = await Message.create({
+                    gameId,
+                    userId: roller._id,
+                    username: roller.username,
+                    type: "dice-roll",
+                    diceRoll: {
+                        ...roll,
+                        real: true,
+                        ...(forPlayer && { enteredByUsername: socket.user.username }),
+                    },
+                    recipientId: recipient?._id,
+                    recipientUsername: recipient?.username,
+                });
+
+                await emitToAudience(io, gameId, message, "dice-roll-result", {
+                    _id: message._id,
+                    gameId: message.gameId,
+                    userId: message.userId,
+                    username: message.username,
+                    type: "dice-roll",
+                    diceRoll: message.diceRoll,
+                    createdAt: message.createdAt,
+                    ...privacyFields(message),
+                });
+                reply({ ok: true });
+            } catch (err) {
+                logger.error({ err }, "[Socket] dice-roll-real error");
+                fail("server_error");
+            }
+        });
+
         // Dice roll complete — le lanceur signale la fin de l'animation. On ne
         // fait confiance qu'à l'id du message déjà persisté côté serveur ; on
         // rediffuse alors le résultat à toute la room pour l'afficher au chat.
@@ -383,6 +447,8 @@ export function setupSocketHandlers(io) {
                     _id: messageId,
                     gameId,
                     type: "dice-roll",
+                    // Un lancer réel est déjà affiché : pas de rediffusion.
+                    "diceRoll.real": { $ne: true },
                 });
                 // Un jet privé est introuvable pour qui ne peut pas le voir.
                 if (!message || !canSeeMessage(message, socket.user._id)) {

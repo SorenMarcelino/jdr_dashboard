@@ -17,6 +17,10 @@ export type ChatMessage = {
         quantity: number;
         results: number[];
         total: number;
+        /** Dés réels : résultats saisis à la main. */
+        real?: boolean;
+        /** Nom du MJ quand il a saisi le lancer pour un joueur. */
+        enteredByUsername?: string;
     };
     tarot?: TarotDrawData;
     /** Message privé : seuls l'auteur et ce destinataire le voient. */
@@ -29,6 +33,19 @@ export type MessageDeletedData = {
     gameId: string;
     messageId: string;
 };
+
+export type RealRoll = {
+    diceType: string;
+    results: number[];
+    /** Joueur pour qui le MJ saisit (absent = soi-même). */
+    rollerId?: string;
+    recipientId?: string;
+};
+
+export type RealRollReply = { ok: true } | { ok: false; code: string };
+
+// Sans réponse passé ce délai, on ne sait pas si le lancer est enregistré.
+const REAL_ROLL_TIMEOUT_MS = 8000;
 
 export type DiceRollStartData = {
     messageId: string;
@@ -80,6 +97,8 @@ type SocketContextValue = {
     sendMessage: (gameId: string, content: string, recipientId?: string) => void;
     rollDice: (gameId: string, diceType: string, quantity: number, recipientId?: string) => void;
     deleteMessage: (gameId: string, messageId: string) => void;
+    /** Enregistre un lancer de dés réels ; la promesse porte la réponse du serveur. */
+    submitRealRoll: (gameId: string, roll: RealRoll) => Promise<RealRollReply>;
     completeDiceRoll: (gameId: string, messageId: string) => void;
     setStage: (gameId: string, media: { kind: StageMediaKind; url: string; title: string }) => void;
     clearStage: (gameId: string) => void;
@@ -135,6 +154,16 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 
     const rollDice = useCallback((gameId: string, diceType: string, quantity: number, recipientId?: string) => {
         socketRef.current?.emit("dice-roll", { gameId, diceType, quantity, recipientId });
+    }, []);
+
+    const submitRealRoll = useCallback(async (gameId: string, roll: RealRoll): Promise<RealRollReply> => {
+        const socket = socketRef.current;
+        if (!socket?.connected) return { ok: false, code: "disconnected" };
+        try {
+            return await socket.timeout(REAL_ROLL_TIMEOUT_MS).emitWithAck("dice-roll-real", { gameId, ...roll });
+        } catch {
+            return { ok: false, code: "timeout" };
+        }
     }, []);
 
     const deleteMessage = useCallback((gameId: string, messageId: string) => {
@@ -237,6 +266,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
             sendMessage,
             rollDice,
             deleteMessage,
+            submitRealRoll,
             completeDiceRoll,
             setStage,
             clearStage,
