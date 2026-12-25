@@ -7,6 +7,7 @@ import { IndentExtension } from "@/components/scenario/editor/extensions/IndentE
 import { GmOnlyBlock } from "@/components/scenario/editor/extensions/GmOnlyBlock";
 import { HeadingId } from "@/components/scenario/editor/extensions/HeadingId";
 import { InternalLinkMark } from "@/components/editor/links/InternalLinkMark";
+import { PasteCleanup } from "@/components/editor/paste/PasteCleanup";
 
 // Socle commun des éditeurs de texte riche (Scénario, Règles, Lore) : tout
 // ce que RichTextToolbar sait produire. Les lecteurs doivent charger les mêmes
@@ -25,4 +26,5 @@ export const richTextExtensions = [
     GmOnlyBlock,
     HeadingId,
     InternalLinkMark,
+    PasteCleanup,
 ];
