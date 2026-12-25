@@ -5,6 +5,7 @@ import { gameSheetRouter } from "./CharacterSheetRoute.mjs";
 import { chatRouter } from "./ChatRoute.mjs";
 import { scenarioRouter } from "./ScenarioRoute.mjs";
 import { knowledgeEntryRouter } from "./KnowledgeEntryRoute.mjs";
+import { linkTargetRouter } from "./LinkTargetRoute.mjs";
 import { validate } from "../middlewares/validate.mjs";
 import { createGameSchema, joinGameSchema } from "../validation/schemas.mjs";
 
@@ -26,5 +27,8 @@ router.use("/:gameId", scenarioRouter);
 
 // Routes règles/lore pour une partie
 router.use("/:gameId", knowledgeEntryRouter);
+
+// Cibles de l'outil « Lier » (pages, entrées et leurs titres)
+router.use("/:gameId", linkTargetRouter);
 
 export default router;

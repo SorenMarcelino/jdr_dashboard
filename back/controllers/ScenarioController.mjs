@@ -3,6 +3,7 @@ import { Scenario } from "../models/ScenarioModel.mjs";
 import ScenarioPage from "../models/ScenarioPageModel.mjs";
 import { extractScenarioLinks } from "../utils/extractScenarioLinks.mjs";
 import { assertMJAccess } from "../utils/gameAccess.mjs";
+import { ensureHeadingIds } from "../utils/headingIds.mjs";
 
 // GET /games/:gameId/scenarios
 export async function getAllScenarios(req, res, next) {
@@ -204,7 +205,7 @@ export async function getPage(req, res, next) {
         const page = await ScenarioPage.findOne({ _id: pageId, scenarioId });
         if (!page) return res.status(404).json({ success: false, message: "Page introuvable." });
 
-        res.json({ success: true, page });
+        res.json({ success: true, page: { ...page.toObject(), content: ensureHeadingIds(page.content) } });
     } catch (err) {
         next(err);
     }
@@ -225,7 +226,7 @@ export async function updatePage(req, res, next) {
         if (order !== undefined) update.order = order;
         if (content !== undefined) {
             update.content = content;
-            update.outgoingLinks = extractScenarioLinks(content);
+            update.outgoingLinks = extractScenarioLinks(content, { scenarioId, pageId });
         }
 
         const page = await ScenarioPage.findOneAndUpdate(

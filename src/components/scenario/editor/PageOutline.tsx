@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Editor } from "@tiptap/react";
 import { useTranslations } from "next-intl";
 import { ChevronsRight, List } from "lucide-react";
+import { scrollToHeading } from "@/lib/heading-scroll";
 
 type OutlineEntry = {
     id: string;
@@ -30,48 +31,14 @@ function extractOutline(editor: Editor): OutlineEntry[] {
     return entries;
 }
 
-const HIGHLIGHT_DURATION_MS = 1800;
-
-/**
- * Surligne temporairement un élément du texte.
- * On passe par l'API Web Animations plutôt que par une classe CSS : modifier
- * les attributs d'un nœud géré par ProseMirror déclencherait son
- * MutationObserver (et un re-rendu qui effacerait la classe).
- */
-function flashElement(el: HTMLElement): Animation | null {
-    if (typeof el.animate !== "function") return null;
-    // Lu sur l'élément lui-même pour respecter le thème de l'univers (--primary surchargé localement).
-    const primary = getComputedStyle(el).getPropertyValue("--primary").trim();
-    const color = primary ? `hsl(${primary} / 0.22)` : "rgba(250, 204, 21, 0.35)";
-    const transparent = primary ? `hsl(${primary} / 0)` : "rgba(250, 204, 21, 0)";
-    return el.animate(
-        [
-            { backgroundColor: transparent, boxShadow: `0 0 0 6px ${transparent}` },
-            { backgroundColor: color, boxShadow: `0 0 0 6px ${color}`, offset: 0.12 },
-            { backgroundColor: color, boxShadow: `0 0 0 6px ${color}`, offset: 0.6 },
-            { backgroundColor: transparent, boxShadow: `0 0 0 6px ${transparent}` },
-        ],
-        { duration: HIGHLIGHT_DURATION_MS, easing: "ease-out" }
-    );
-}
-
 export function PageOutline({ editor }: Props) {
     const [outline, setOutline] = useState<OutlineEntry[]>([]);
     const [collapsed, setCollapsed] = useState(false);
     const [activeId, setActiveId] = useState<string | null>(null);
     const t = useTranslations("scenario.outline");
-    const highlightRef = useRef<Animation | null>(null);
-
-    useEffect(() => () => highlightRef.current?.cancel(), []);
 
     const goToEntry = (id: string) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-        setActiveId(id);
-        highlightRef.current?.cancel();
-        highlightRef.current = flashElement(el);
+        if (editor && scrollToHeading(editor.view.dom, id)) setActiveId(id);
     };
 
     useEffect(() => {

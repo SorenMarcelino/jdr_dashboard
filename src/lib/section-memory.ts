@@ -17,6 +17,7 @@ const PREFIX = "wdyd:nav";
 const keys = {
     lastScenario: (gameId: string) => `${PREFIX}:${gameId}:scenario`,
     scenarioPage: (gameId: string, scenarioId: string) => `${PREFIX}:${gameId}:scenario:${scenarioId}:page`,
+    scenarioMode: (gameId: string) => `${PREFIX}:${gameId}:scenario-mode`,
     knowledgeEntry: (gameId: string, type: KnowledgeType) => `${PREFIX}:${gameId}:${type}`,
     scroll: (gameId: string) => `${PREFIX}:${gameId}:scroll`,
 };
@@ -73,6 +74,15 @@ export function getScenarioPage(gameId: string, scenarioId: string, storage = de
 
 export function rememberScenarioPage(gameId: string, scenarioId: string, pageId: string, storage = defaultStorage()) {
     write(keys.scenarioPage(gameId, scenarioId), pageId, storage);
+}
+
+/** Mode du dernier scénario affiché : suivre un lien puis revenir ne quitte pas la lecture. */
+export function getScenarioMode(gameId: string, storage = defaultStorage()): "edit" | "read" {
+    return read(keys.scenarioMode(gameId), storage) === "read" ? "read" : "edit";
+}
+
+export function rememberScenarioMode(gameId: string, mode: "edit" | "read", storage = defaultStorage()) {
+    write(keys.scenarioMode(gameId), mode, storage);
 }
 
 export function getKnowledgeEntry(gameId: string, type: KnowledgeType, storage = defaultStorage()): string | null {

@@ -1,26 +1,17 @@
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 
-function slugify(text: string, usedSlugs: Set<string>): string {
-    const base =
-        text
-            .toLowerCase()
-            .trim()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/[^a-z0-9\s-]/g, "")
-            .replace(/\s+/g, "-")
-            .slice(0, 60) || "section";
-    let slug = base;
-    let i = 2;
-    while (usedSlugs.has(slug)) {
-        slug = `${base}-${i}`;
-        i += 1;
-    }
-    usedSlugs.add(slug);
-    return slug;
+function newHeadingId(): string {
+    return `h-${Math.random().toString(36).slice(2, 12).padEnd(10, "0")}`;
 }
 
+/**
+ * Identifiant des titres, cible des liens internes. Donné une fois pour
+ * toutes : renommer un titre ne casse pas les liens qui y mènent. Seul un
+ * titre sans identifiant, ou qui répète celui d'un titre précédent (titre coupé
+ * en deux, copié-collé), en reçoit un nouveau. Les contenus plus anciens sont
+ * complétés par le serveur (back/utils/headingIds.mjs).
+ */
 export const HeadingId = Extension.create({
     name: "headingId",
 
@@ -48,19 +39,22 @@ export const HeadingId = Extension.create({
                     const docChanged = transactions.some((tr) => tr.docChanged);
                     if (!docChanged) return null;
 
-                    const usedSlugs = new Set<string>();
+                    const seen = new Set<string>();
                     let tr = newState.tr;
                     let modified = false;
 
                     newState.doc.descendants((node, pos) => {
                         if (node.type.name !== "heading") return;
-                        const text = node.textContent;
-                        if (!text) return;
-                        const slug = slugify(text, usedSlugs);
-                        if (node.attrs.id !== slug) {
-                            tr = tr.setNodeAttribute(pos, "id", slug);
-                            modified = true;
+                        const id = node.attrs.id as string | null;
+                        if (id && !seen.has(id)) {
+                            seen.add(id);
+                            return;
                         }
+                        if (!id && !node.textContent) return;
+                        const fresh = newHeadingId();
+                        seen.add(fresh);
+                        tr = tr.setNodeAttribute(pos, "id", fresh);
+                        modified = true;
                     });
 
                     return modified ? tr : null;

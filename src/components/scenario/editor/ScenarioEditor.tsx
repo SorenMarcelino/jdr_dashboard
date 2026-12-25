@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import Placeholder from "@tiptap/extension-placeholder";
 import axios from "axios";
@@ -9,16 +9,15 @@ import { richTextExtensions } from "@/components/editor/rich-text-extensions";
 import { useTranslations, useFormatter } from "next-intl";
 import { useScenario } from "@/contexts/ScenarioContext";
 import { ScenarioToolbar } from "./ScenarioToolbar";
-import { PageLinkSelector } from "./PageLinkSelector";
 import { NpcSelector } from "./NpcSelector";
 import { AnnotationPopover } from "./AnnotationPopover";
 import { ScenarioPageLinkMark } from "./extensions/ScenarioPageLinkMark";
 import { NpcReferenceMark } from "./extensions/NpcReferenceMark";
 import { AnnotationMark } from "./extensions/AnnotationMark";
 import { KnowledgeReferenceMark } from "./extensions/KnowledgeReferenceMark";
-import { KnowledgeSelector } from "./KnowledgeSelector";
-import { HeadingId } from "./extensions/HeadingId";
 import { PageOutline } from "./PageOutline";
+import { useLinkTools } from "@/components/editor/links/use-link-tools";
+import type { LinkSource } from "@/lib/internal-links";
 import { TagEditor } from "../sidebar/TagEditor";
 import { API_URL } from "@/lib/api";
 import { gameKeys, useScenarioPage, type RichContent, type ScenarioPageDoc } from "@/lib/game-data";
@@ -34,7 +33,7 @@ type Props = {
     scenarioId: string;
 };
 
-type PopoverType = "pageLink" | "npcRef" | "annotation" | "knowledgeRule" | "knowledgeLore" | null;
+type PopoverType = "npcRef" | "annotation" | null;
 
 type PagePatch = {
     title: string;
@@ -92,13 +91,12 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
 
     // Titre et contenu regroupés en un envoi ; ce qui attend part tout de
     // suite au changement de page, de mode ou d'onglet.
-    const { schedule } = useDebouncedSave<PagePatch>(save);
+    const { schedule, flush } = useDebouncedSave<PagePatch>(save);
 
     const editor = useEditor({
         immediatelyRender: false,
         extensions: [
             ...richTextExtensions,
-            HeadingId,
             Placeholder.configure({ placeholder: t("placeholder") }),
             ScenarioPageLinkMark,
             NpcReferenceMark,
@@ -148,6 +146,18 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
 
     // Position de lecture retenue par page (partagée avec la lecture).
     useScrollMemory(scrollRef, gameId, shownId ? `scenario:${shownId}` : null, shownId !== null);
+
+    const linkSource = useMemo<LinkSource | null>(
+        () => (currentPageId ? { targetType: "scenario", targetId: currentPageId, scenarioId } : null),
+        [currentPageId, scenarioId]
+    );
+    const { openPicker, onClick, onKeyDown, linkTools } = useLinkTools({
+        editor,
+        gameId,
+        current: linkSource,
+        scrollRef,
+        flush,
+    });
 
     const handleTitleChange = useCallback(
         (newTitle: string) => {
@@ -200,21 +210,6 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
         editor.chain().focus().setTextSelection({ from, to }).run();
     }, [editor]);
 
-    const handleAddPageLink = useCallback(
-        (pageId: string, pageTitle: string) => {
-            if (!editor) return;
-            restoreSelection();
-            editor
-                .chain()
-                .focus()
-                .setMark("scenarioPageLink", { pageId, label: pageTitle })
-                .run();
-            savedSelectionRef.current = null;
-            setPopover(null);
-        },
-        [editor, restoreSelection]
-    );
-
     const handleAddNpcRef = useCallback(
         (sheetId: string, npcName: string) => {
             if (!editor) return;
@@ -238,28 +233,6 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
                 .chain()
                 .focus()
                 .setMark("annotation", { previewText })
-                .run();
-            savedSelectionRef.current = null;
-            setPopover(null);
-        },
-        [editor, restoreSelection]
-    );
-
-    const handleAddKnowledgeRef = useCallback(
-        (entryType: "rule" | "lore", entryId: string, title: string) => {
-            if (!editor || !savedSelectionRef.current) return;
-            const { from, to } = savedSelectionRef.current;
-            const selectedText = editor.state.doc.textBetween(from, to, " ");
-            restoreSelection();
-            editor
-                .chain()
-                .focus()
-                .setMark("knowledgeReference", {
-                    entryId,
-                    entryType,
-                    title,
-                    previewText: selectedText || title,
-                })
                 .run();
             savedSelectionRef.current = null;
             setPopover(null);
@@ -295,16 +268,14 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
             {/* Toolbar */}
             <ScenarioToolbar
                 editor={editor}
-                onAddPageLink={() => openPopover("pageLink")}
+                onLink={openPicker}
                 onAddNpcRef={() => openPopover("npcRef")}
                 onAddAnnotation={() => openPopover("annotation")}
-                onAddRuleRef={() => openPopover("knowledgeRule")}
-                onAddLoreRef={() => openPopover("knowledgeLore")}
             />
 
             {/* Éditeur + sommaire */}
             <div className="flex-1 flex min-h-0">
-                <div ref={scrollRef} className="flex-1 overflow-y-auto">
+                <div ref={scrollRef} className="flex-1 overflow-y-auto" onClick={onClick} onKeyDown={onKeyDown}>
                     <EditorContent editor={editor} />
                 </div>
                 <PageOutline editor={editor} />
@@ -320,12 +291,7 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
             </div>
 
             {/* Popovers */}
-            {popover === "pageLink" && (
-                <PageLinkSelector
-                    onSelect={handleAddPageLink}
-                    onClose={() => setPopover(null)}
-                />
-            )}
+            {linkTools}
             {popover === "npcRef" && (
                 <NpcSelector
                     gameId={gameId}
@@ -336,22 +302,6 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
             {popover === "annotation" && (
                 <AnnotationPopover
                     onConfirm={handleAddAnnotation}
-                    onClose={() => setPopover(null)}
-                />
-            )}
-            {popover === "knowledgeRule" && (
-                <KnowledgeSelector
-                    gameId={gameId}
-                    entryType="rule"
-                    onSelect={(entryId, title) => handleAddKnowledgeRef("rule", entryId, title)}
-                    onClose={() => setPopover(null)}
-                />
-            )}
-            {popover === "knowledgeLore" && (
-                <KnowledgeSelector
-                    gameId={gameId}
-                    entryType="lore"
-                    onSelect={(entryId, title) => handleAddKnowledgeRef("lore", entryId, title)}
                     onClose={() => setPopover(null)}
                 />
             )}

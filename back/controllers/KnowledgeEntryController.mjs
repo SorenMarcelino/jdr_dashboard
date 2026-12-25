@@ -1,6 +1,19 @@
+import mongoose from "mongoose";
 import { KnowledgeEntry } from "../models/KnowledgeEntryModel.mjs";
 import { assertMJAccess, assertGameAccess } from "../utils/gameAccess.mjs";
 import { stripGmOnlyContent } from "../utils/stripGmOnlyContent.mjs";
+import { ensureHeadingIds } from "../utils/headingIds.mjs";
+import { collectEntryTargetIds, stripInaccessibleLinks } from "../utils/playerLinks.mjs";
+
+/** Contenu d'une entrée tel qu'un joueur peut le recevoir : sans blocs MJ ni liens vers du contenu caché. */
+async function toPlayerContent(gameId, content) {
+    const stripped = stripGmOnlyContent(content);
+    const ids = collectEntryTargetIds(stripped).filter((id) => mongoose.isValidObjectId(id));
+    const targets = ids.length > 0
+        ? await KnowledgeEntry.find({ _id: { $in: ids }, gameId }, "visibleToPlayers content").lean()
+        : [];
+    return stripInaccessibleLinks(stripped, new Map(targets.map((t) => [String(t._id), t])));
+}
 
 function parseType(req) {
     const { type } = req.query;
@@ -69,12 +82,13 @@ export async function getEntry(req, res, next) {
             return res.status(404).json({ success: false, message: "Entrée introuvable." });
         }
 
-        if (isCreator) return res.json({ success: true, entry });
-
+        // Identifiants complétés avant le retrait des blocs MJ : mêmes ancres
+        // pour le MJ et pour les joueurs.
+        const sentEntry = entry.toObject();
+        sentEntry.content = ensureHeadingIds(sentEntry.content);
         // Les blocs « MJ uniquement » ne quittent jamais le serveur pour un joueur.
-        const playerEntry = entry.toObject();
-        playerEntry.content = stripGmOnlyContent(playerEntry.content);
-        res.json({ success: true, entry: playerEntry });
+        if (!isCreator) sentEntry.content = await toPlayerContent(gameId, sentEntry.content);
+        res.json({ success: true, entry: sentEntry });
     } catch (err) {
         next(err);
     }

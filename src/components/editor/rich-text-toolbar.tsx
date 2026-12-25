@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import {
     Bold, Italic, Heading1, Heading2, Heading3,
     List, ListOrdered, Quote, Minus, Undo2, Redo2,
-    Palette, IndentIncrease, IndentDecrease, Highlighter, EyeOff,
+    Palette, IndentIncrease, IndentDecrease, Highlighter, EyeOff, Link,
 } from "lucide-react";
 import { ColorPalette } from "@/components/ui/ColorPalette";
 import { useDismiss } from "@/hooks/use-dismiss";
@@ -53,6 +53,8 @@ export function ToolbarSeparator() {
 
 type Props = {
     editor: Editor | null;
+    /** Ouvre l'outil « Lier » sur la sélection. */
+    onLink: () => void;
     // Outils propres à un éditeur, insérés après le groupe listes/citation.
     // Fonction appelée à chaque rendu, pour lire l'état courant de l'éditeur.
     renderExtraTools?: (ctx: { editor: Editor; hasSelection: boolean }) => React.ReactNode;
@@ -60,13 +62,14 @@ type Props = {
 
 // Barre de mise en forme commune aux éditeurs TipTap. L'éditeur doit charger
 // richTextExtensions (surlignage multicolore et retrait inclus).
-export function RichTextToolbar({ editor, renderExtraTools }: Props) {
+export function RichTextToolbar({ editor, onLink, renderExtraTools }: Props) {
     const [, setTick] = useState(0);
     const [openPopover, setOpenPopover] = useState<"textColor" | "highlight" | null>(null);
     const popoverRef = useRef<HTMLDivElement>(null);
     const closePopover = useCallback(() => setOpenPopover(null), []);
     useDismiss(popoverRef, openPopover !== null, closePopover);
     const t = useTranslations("richText.toolbar");
+    const tLinks = useTranslations("richText.links");
 
     useEffect(() => {
         if (!editor) return;
@@ -189,6 +192,13 @@ export function RichTextToolbar({ editor, renderExtraTools }: Props) {
             {/* Bloc caché aux joueurs */}
             <ToolbarButton onClick={() => editor.chain().focus().toggleGmOnlyBlock().run()} isActive={editor.isActive("gmOnlyBlock")} title={t("gmOnlyBlock")}>
                 <EyeOff size={iconSize} />
+            </ToolbarButton>
+
+            <ToolbarSeparator />
+
+            {/* Lien vers une page, une règle, un point de lore ou un titre */}
+            <ToolbarButton onClick={onLink} disabled={!hasSelection && !editor.isActive("internalLink")} isActive={editor.isActive("internalLink")} title={tLinks("tool")}>
+                <Link size={iconSize} />
             </ToolbarButton>
 
             {renderExtraTools?.({ editor, hasSelection })}

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
+import { getScenarioMode, rememberScenarioMode } from "@/lib/section-memory";
 import { useScenarioDetail, type PageSummary, type ScenarioData } from "@/lib/game-data";
 
 export type { PageSummary, ScenarioData } from "@/lib/game-data";
@@ -45,7 +46,15 @@ export function ScenarioProvider({
 }) {
     const { data, error, mutate } = useScenarioDetail(gameId, scenarioId);
     const [currentPageId, setCurrentPageId] = useState<string | null>(null);
-    const [mode, setMode] = useState<"edit" | "read">("edit");
+    const [mode, setModeState] = useState<"edit" | "read">(() => getScenarioMode(gameId));
+
+    const setMode = useCallback(
+        (m: "edit" | "read") => {
+            setModeState(m);
+            rememberScenarioMode(gameId, m);
+        },
+        [gameId]
+    );
 
     const navigateToPage = useCallback((pageId: string) => {
         setCurrentPageId(pageId);

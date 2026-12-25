@@ -1,7 +1,7 @@
 // src/components/knowledge/editor/KnowledgeEditor.tsx
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import Placeholder from "@tiptap/extension-placeholder";
 import axios from "axios";
@@ -12,6 +12,8 @@ import { Switch } from "@/components/ui/switch";
 import { CategoryField } from "../CategoryField";
 import { RichTextToolbar } from "@/components/editor/rich-text-toolbar";
 import { richTextExtensions } from "@/components/editor/rich-text-extensions";
+import { useLinkTools } from "@/components/editor/links/use-link-tools";
+import type { LinkSource } from "@/lib/internal-links";
 import { API_URL } from "@/lib/api";
 import { gameKeys, useKnowledgeEntry, type KnowledgeEntryDoc, type RichContent } from "@/lib/game-data";
 import { useDebouncedSave } from "@/hooks/use-debounced-save";
@@ -81,7 +83,7 @@ export function KnowledgeEditor({ gameId, type }: Props) {
 
     // Titre, catégorie et contenu regroupés en un envoi ; ce qui attend part
     // tout de suite au changement d'entrée ou de page.
-    const { schedule } = useDebouncedSave<EntryPatch>(save);
+    const { schedule, flush } = useDebouncedSave<EntryPatch>(save);
 
     const editor = useEditor({
         immediatelyRender: false,
@@ -133,6 +135,18 @@ export function KnowledgeEditor({ gameId, type }: Props) {
 
     // Position de lecture retenue par entrée (partagée avec la lecture joueur).
     useScrollMemory(scrollRef, gameId, shownId ? `${type}:${shownId}` : null, shownId !== null);
+
+    const linkSource = useMemo<LinkSource | null>(
+        () => (currentEntryId ? { targetType: type, targetId: currentEntryId, scenarioId: null } : null),
+        [currentEntryId, type]
+    );
+    const { openPicker, onClick, onKeyDown, linkTools } = useLinkTools({
+        editor,
+        gameId,
+        current: linkSource,
+        scrollRef,
+        flush,
+    });
 
     const handleTitleChange = useCallback(
         (newTitle: string) => {
@@ -199,9 +213,9 @@ export function KnowledgeEditor({ gameId, type }: Props) {
                 </div>
             </div>
 
-            <RichTextToolbar editor={editor} />
+            <RichTextToolbar editor={editor} onLink={openPicker} />
 
-            <div ref={scrollRef} className="flex-1 overflow-y-auto">
+            <div ref={scrollRef} className="flex-1 overflow-y-auto" onClick={onClick} onKeyDown={onKeyDown}>
                 <EditorContent editor={editor} />
             </div>
 
@@ -212,6 +226,8 @@ export function KnowledgeEditor({ gameId, type }: Props) {
                     <span>{t("savedAt", { time: format.dateTime(lastSaved, { hour: "2-digit", minute: "2-digit" }) })}</span>
                 ) : null}
             </div>
+
+            {linkTools}
         </div>
     );
 }

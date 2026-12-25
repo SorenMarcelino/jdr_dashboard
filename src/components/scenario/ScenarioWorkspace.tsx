@@ -14,6 +14,7 @@ import { resolveSystemId } from "@/lib/system-id";
 import { errorStatus } from "@/lib/game-data";
 import { ReadingSettingsMenu } from "@/components/reading/reading-settings-menu";
 import { useApplyReadingPreferences } from "@/hooks/use-reading-preferences";
+import { InternalLinksProvider, useUrlDocument } from "@/components/editor/links/internal-links-context";
 import {
     forgetScenario,
     getScenarioPage,
@@ -51,6 +52,14 @@ function WorkspaceContent({ gameId, scenarioId }: Props) {
         );
         if (entryId) navigateToPage(entryId);
     }, [scenario, pages, gameId, scenarioId, navigateToPage]);
+
+    useUrlDocument({
+        param: "page",
+        ready: scenario !== null,
+        items: pages,
+        currentId: currentPageId,
+        select: navigateToPage,
+    });
 
     // Supprimé ou inaccessible : l'onglet Scénarios ne doit plus y mener.
     const status = errorStatus(error);
@@ -175,7 +184,9 @@ function WorkspaceContent({ gameId, scenarioId }: Props) {
 export function ScenarioWorkspace({ gameId, scenarioId }: Props) {
     return (
         <ScenarioProvider gameId={gameId} scenarioId={scenarioId}>
-            <WorkspaceContent gameId={gameId} scenarioId={scenarioId} />
+            <InternalLinksProvider gameId={gameId} isMJ>
+                <WorkspaceContent gameId={gameId} scenarioId={scenarioId} />
+            </InternalLinksProvider>
         </ScenarioProvider>
     );
 }

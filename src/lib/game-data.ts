@@ -13,6 +13,7 @@
 import useSWR from "swr";
 import axios from "axios";
 import { API_URL } from "@/lib/api";
+import type { LinkTargetsIndex } from "@/lib/internal-links";
 
 export type GameMember = {
     _id: string;
@@ -81,6 +82,7 @@ export type KnowledgeEntrySummary = {
 
 export type KnowledgeEntryDoc = {
     _id: string;
+    type: KnowledgeType;
     title: string;
     category: string;
     visibleToPlayers: boolean;
@@ -97,6 +99,7 @@ export const gameKeys = {
     knowledgeList: (gameId: string, type: KnowledgeType) =>
         `${API_URL}/games/${gameId}/knowledge-entries?type=${type}`,
     knowledgeEntry: (gameId: string, entryId: string) => `${API_URL}/games/${gameId}/knowledge-entries/${entryId}`,
+    linkTargets: (gameId: string) => `${API_URL}/games/${gameId}/link-targets`,
 };
 
 /** Fetcher par défaut (SWRConfig) : corps de la réponse. */
@@ -180,11 +183,23 @@ export function useKnowledgeEntry(gameId: string, entryId: string | null) {
             const e = d.entry as Partial<KnowledgeEntryDoc>;
             return {
                 _id: (e._id as string) ?? entryId ?? "",
+                type: (e.type === "lore" ? "lore" : "rule") as KnowledgeType,
                 title: e.title ?? "",
                 category: e.category || "",
                 visibleToPlayers: e.visibleToPlayers ?? true,
                 content: e.content ?? null,
             };
         })
+    );
+}
+
+/** Pages, entrées et titres que l'on peut viser avec « Lier » (MJ ; null : pas de chargement). */
+export function useLinkTargets(gameId: string | null) {
+    return useSWR<LinkTargetsIndex>(gameId ? gameKeys.linkTargets(gameId) : null, (url: string) =>
+        getData(url, (d) => ({
+            scenarios: (d.scenarios as LinkTargetsIndex["scenarios"]) ?? [],
+            lore: (d.lore as LinkTargetsIndex["lore"]) ?? [],
+            rule: (d.rule as LinkTargetsIndex["rule"]) ?? [],
+        }))
     );
 }

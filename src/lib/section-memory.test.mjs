@@ -7,10 +7,12 @@ import {
     getKnowledgeEntry,
     getScrollPosition,
     getLastScenario,
+    getScenarioMode,
     getScenarioPage,
     pickRemembered,
     rememberKnowledgeEntry,
     rememberScenario,
+    rememberScenarioMode,
     rememberScenarioPage,
     rememberScrollPosition,
 } from "./section-memory.ts";
@@ -119,4 +121,12 @@ test("corrupted scroll memory is ignored", () => {
     assert.equal(getScrollPosition("g1", "rule:r1", s), 0);
     assert.doesNotThrow(() => rememberScrollPosition("g1", "rule:r1", 30, s));
     assert.equal(getScrollPosition("g1", "rule:r1", s), 30);
+});
+
+test("remembers the scenario mode per game, edit by default", () => {
+    const s = memoryStorage();
+    assert.equal(getScenarioMode("g1", s), "edit");
+    rememberScenarioMode("g1", "read", s);
+    assert.equal(getScenarioMode("g1", s), "read");
+    assert.equal(getScenarioMode("g2", s), "edit");
 });

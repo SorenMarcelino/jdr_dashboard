@@ -5,6 +5,8 @@ import { TableKit } from "@tiptap/extension-table";
 import { ScenarioHighlight } from "@/components/scenario/editor/extensions/ScenarioHighlight";
 import { IndentExtension } from "@/components/scenario/editor/extensions/IndentExtension";
 import { GmOnlyBlock } from "@/components/scenario/editor/extensions/GmOnlyBlock";
+import { HeadingId } from "@/components/scenario/editor/extensions/HeadingId";
+import { InternalLinkMark } from "@/components/editor/links/InternalLinkMark";
 
 // Socle commun des éditeurs de texte riche (Scénario, Règles, Lore) : tout
 // ce que RichTextToolbar sait produire. Les lecteurs doivent charger les mêmes
@@ -21,4 +23,6 @@ export const richTextExtensions = [
     IndentExtension,
     TableKit.configure({ table: { resizable: true } }),
     GmOnlyBlock,
+    HeadingId,
+    InternalLinkMark,
 ];

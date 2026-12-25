@@ -247,6 +247,24 @@
                 "splitCell": "Scinder la cellule",
                 "deleteTable": "Supprimer le tableau"
             }
+        },
+        "links": {
+            "tool": "Lier (Ctrl/Cmd+K)",
+            "title": "Lier « {text} »",
+            "search": "Rechercher une page ou un titre...",
+            "loading": "Chargement...",
+            "error": "Impossible de charger les pages",
+            "empty": "Aucun résultat",
+            "current": "Cette page",
+            "scenario": "Scénario · {title}",
+            "lore": "Lore",
+            "rule": "Règles",
+            "open": "Ouvrir",
+            "edit": "Modifier",
+            "remove": "Retirer",
+            "deleted": "Cible supprimée",
+            "notFound": "Page introuvable",
+            "openPage": "Ouvrir la page"
         }
     },
     "scenario": {
@@ -300,11 +318,8 @@
             "selectPage": "Sélectionnez une page dans la barre latérale"
         },
         "toolbar": {
-            "pageLink": "Lier à une page",
             "npcLink": "Lier un PNJ",
-            "annotation": "Ajouter une note",
-            "linkRule": "Lier une règle",
-            "linkLore": "Lier un point de lore"
+            "annotation": "Ajouter une note"
         },
         "outline": {
             "title": "Sommaire",
@@ -355,14 +370,6 @@
         "reader": {
             "loading": "Chargement...",
             "empty": "Rien n'a encore été partagé ici."
-        },
-        "selector": {
-            "titleRule": "Lier une règle",
-            "titleLore": "Lier un point de lore",
-            "searchPlaceholder": "Rechercher...",
-            "loading": "Chargement...",
-            "empty": "Aucune entrée trouvée",
-            "categoryFallback": "Sans catégorie"
         },
         "popover": {
             "loading": "Chargement...",

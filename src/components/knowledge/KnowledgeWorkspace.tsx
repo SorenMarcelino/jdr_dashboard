@@ -9,6 +9,7 @@ import { KnowledgeEditor } from "./editor/KnowledgeEditor";
 import { KnowledgeReader } from "./reader/KnowledgeReader";
 import { useGameShell } from "@/components/game-shell/game-shell-context";
 import { useApplyReadingPreferences } from "@/hooks/use-reading-preferences";
+import { InternalLinksProvider, useUrlDocument } from "@/components/editor/links/internal-links-context";
 import { getKnowledgeEntry, pickRemembered, rememberKnowledgeEntry } from "@/lib/section-memory";
 
 type Props = {
@@ -33,6 +34,8 @@ function MJWorkspaceContent({ gameId, type }: Props) {
     useEffect(() => {
         if (currentEntryId) rememberKnowledgeEntry(gameId, type, currentEntryId);
     }, [gameId, type, currentEntryId]);
+
+    useUrlDocument({ param: "entry", ready: !loading, items: entries, currentId: currentEntryId, select: selectEntry });
 
     if (loading) {
         return (
@@ -61,13 +64,15 @@ export function KnowledgeWorkspace({ gameId, type }: Props) {
 
     return (
         <div className="flex-1 flex min-h-0">
-            {isMJ ? (
-                <KnowledgeProvider gameId={gameId} type={type}>
-                    <MJWorkspaceContent gameId={gameId} type={type} />
-                </KnowledgeProvider>
-            ) : (
-                <KnowledgeReader gameId={gameId} type={type} />
-            )}
+            <InternalLinksProvider gameId={gameId} isMJ={isMJ}>
+                {isMJ ? (
+                    <KnowledgeProvider gameId={gameId} type={type}>
+                        <MJWorkspaceContent gameId={gameId} type={type} />
+                    </KnowledgeProvider>
+                ) : (
+                    <KnowledgeReader gameId={gameId} type={type} />
+                )}
+            </InternalLinksProvider>
         </div>
     );
 }

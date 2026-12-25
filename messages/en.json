@@ -247,6 +247,24 @@
                 "splitCell": "Split cell",
                 "deleteTable": "Delete table"
             }
+        },
+        "links": {
+            "tool": "Link (Ctrl/Cmd+K)",
+            "title": "Link “{text}”",
+            "search": "Search for a page or heading...",
+            "loading": "Loading...",
+            "error": "Could not load pages",
+            "empty": "No results",
+            "current": "This page",
+            "scenario": "Scenario · {title}",
+            "lore": "Lore",
+            "rule": "Rules",
+            "open": "Open",
+            "edit": "Edit",
+            "remove": "Remove",
+            "deleted": "Target deleted",
+            "notFound": "Page not found",
+            "openPage": "Open page"
         }
     },
     "scenario": {
@@ -300,11 +318,8 @@
             "selectPage": "Select a page from the sidebar"
         },
         "toolbar": {
-            "pageLink": "Link to a page",
             "npcLink": "Link an NPC",
-            "annotation": "Add a note",
-            "linkRule": "Link a rule",
-            "linkLore": "Link a lore entry"
+            "annotation": "Add a note"
         },
         "outline": {
             "title": "Outline",
@@ -355,14 +370,6 @@
         "reader": {
             "loading": "Loading...",
             "empty": "Nothing has been shared here yet."
-        },
-        "selector": {
-            "titleRule": "Link a rule",
-            "titleLore": "Link a lore entry",
-            "searchPlaceholder": "Search...",
-            "loading": "Loading...",
-            "empty": "No entry found",
-            "categoryFallback": "No category"
         },
         "popover": {
             "loading": "Loading...",

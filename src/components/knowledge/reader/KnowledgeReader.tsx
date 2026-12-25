@@ -1,7 +1,7 @@
 // src/components/knowledge/reader/KnowledgeReader.tsx
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import { useTranslations } from "next-intl";
 import { richTextExtensions } from "@/components/editor/rich-text-extensions";
@@ -9,7 +9,11 @@ import { READING_PAGE_CLASS } from "@/components/reading/reading-classes";
 import { useKnowledgeEntry, useKnowledgeList } from "@/lib/game-data";
 import { useEditorDocument } from "@/hooks/use-editor-document";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
+import { useInternalLinks, useUrlDocument } from "@/components/editor/links/internal-links-context";
+import { LINK_SELECTOR, linkTargetFromElement } from "@/lib/internal-links";
 import { getKnowledgeEntry, pickRemembered, rememberKnowledgeEntry } from "@/lib/section-memory";
+
+const NO_ENTRIES: { _id: string }[] = [];
 
 type Props = {
     gameId: string;
@@ -44,6 +48,24 @@ export function KnowledgeReader({ gameId, type }: Props) {
     useEffect(() => {
         if (currentEntryId) rememberKnowledgeEntry(gameId, type, currentEntryId);
     }, [gameId, type, currentEntryId]);
+
+    useUrlDocument({
+        param: "entry",
+        ready: entries !== undefined,
+        items: entries ?? NO_ENTRIES,
+        currentId: currentEntryId,
+        select: setCurrentEntryId,
+    });
+
+    const { follow } = useInternalLinks();
+    const handleClick = useCallback(
+        (e: React.MouseEvent) => {
+            const el = (e.target as HTMLElement).closest(LINK_SELECTOR);
+            const target = el && linkTargetFromElement(el, null);
+            if (target) void follow(target, scrollRef.current);
+        },
+        [follow]
+    );
 
     const { data: entry } = useKnowledgeEntry(gameId, currentEntryId);
     const shownId = useEditorDocument({
@@ -90,7 +112,7 @@ export function KnowledgeReader({ gameId, type }: Props) {
                     </button>
                 ))}
             </div>
-            <div ref={scrollRef} className="flex-1 overflow-y-auto">
+            <div ref={scrollRef} className="flex-1 overflow-y-auto" onClick={handleClick}>
                 <EditorContent editor={editor} />
             </div>
         </div>

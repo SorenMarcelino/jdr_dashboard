@@ -9,11 +9,12 @@ import { ScenarioPageLinkMark } from "../editor/extensions/ScenarioPageLinkMark"
 import { NpcReferenceMark } from "../editor/extensions/NpcReferenceMark";
 import { AnnotationMark } from "../editor/extensions/AnnotationMark";
 import { KnowledgeReferenceMark } from "../editor/extensions/KnowledgeReferenceMark";
-import { HeadingId } from "../editor/extensions/HeadingId";
 import { PageOutline } from "../editor/PageOutline";
 import { AnnotationTooltip } from "./AnnotationTooltip";
 import { NpcSheetPopover } from "./NpcSheetPopover";
 import { KnowledgeEntryPreviewPopover } from "./KnowledgeEntryPreviewPopover";
+import { useInternalLinks } from "@/components/editor/links/internal-links-context";
+import { LINK_SELECTOR, linkTargetFromElement } from "@/lib/internal-links";
 import { useScenarioPage } from "@/lib/game-data";
 import { useEditorDocument } from "@/hooks/use-editor-document";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
@@ -38,10 +39,12 @@ type NpcPopoverState = {
 type KnowledgePopoverState = {
     entryId: string;
     title: string;
+    headingId: string | null;
 } | null;
 
 export function ScenarioReader({ gameId, scenarioId }: Props) {
-    const { currentPageId, navigateToPage } = useScenario();
+    const { currentPageId } = useScenario();
+    const { follow } = useInternalLinks();
     const [tooltip, setTooltip] = useState<TooltipState>(null);
     const [npcPopover, setNpcPopover] = useState<NpcPopoverState>(null);
     const [knowledgePopover, setKnowledgePopover] = useState<KnowledgePopoverState>(null);
@@ -50,7 +53,7 @@ export function ScenarioReader({ gameId, scenarioId }: Props) {
 
     const editor = useEditor({
         immediatelyRender: false,
-        extensions: [...richTextExtensions, HeadingId, ScenarioPageLinkMark, NpcReferenceMark, AnnotationMark, KnowledgeReferenceMark],
+        extensions: [...richTextExtensions, ScenarioPageLinkMark, NpcReferenceMark, AnnotationMark, KnowledgeReferenceMark],
         editable: false,
         editorProps: {
             attributes: {
@@ -78,11 +81,21 @@ export function ScenarioReader({ gameId, scenarioId }: Props) {
         (e: React.MouseEvent) => {
             const target = e.target as HTMLElement;
 
-            // Clic sur un lien de page
-            const pageLink = target.closest("[data-page-link]") as HTMLElement | null;
-            if (pageLink) {
-                const pageId = pageLink.getAttribute("data-page-link");
-                if (pageId) navigateToPage(pageId);
+            // Clic sur un lien : les règles et le lore s'ouvrent en aperçu, pour
+            // ne pas quitter le scénario.
+            const link = target.closest(LINK_SELECTOR);
+            const linkTarget = link && linkTargetFromElement(link, scenarioId);
+            if (linkTarget) {
+                if (linkTarget.targetType === "scenario") {
+                    void follow(linkTarget, scrollRef.current);
+                } else {
+                    setTooltip(null);
+                    setKnowledgePopover({
+                        entryId: linkTarget.targetId,
+                        title: link.textContent || "",
+                        headingId: linkTarget.headingId,
+                    });
+                }
                 return;
             }
 
@@ -94,17 +107,8 @@ export function ScenarioReader({ gameId, scenarioId }: Props) {
                 if (sheetId) setNpcPopover({ sheetId, npcName });
                 return;
             }
-
-            // Clic sur une référence règle/lore
-            const knowledgeRef = target.closest("[data-knowledge-ref]") as HTMLElement | null;
-            if (knowledgeRef) {
-                const entryId = knowledgeRef.getAttribute("data-knowledge-ref");
-                const title = knowledgeRef.textContent || "";
-                if (entryId) setKnowledgePopover({ entryId, title });
-                return;
-            }
         },
-        [navigateToPage]
+        [follow, scenarioId, tToolbar]
     );
 
     const handleEditorMouseOver = useCallback((e: React.MouseEvent) => {
@@ -187,6 +191,17 @@ export function ScenarioReader({ gameId, scenarioId }: Props) {
                     gameId={gameId}
                     entryId={knowledgePopover.entryId}
                     title={knowledgePopover.title}
+                    headingId={knowledgePopover.headingId}
+                    onFollow={(target) => {
+                        // Règles et lore restent dans l'aperçu ; une page de scénario s'ouvre.
+                        if (target.targetType !== "scenario") {
+                            setKnowledgePopover({ entryId: target.targetId, title: "", headingId: target.headingId });
+                            return;
+                        }
+                        setKnowledgePopover(null);
+                        void follow(target, scrollRef.current);
+                    }}
+                    onOpenPage={(target) => void follow(target, scrollRef.current)}
                     onClose={() => setKnowledgePopover(null)}
                 />
             )}
