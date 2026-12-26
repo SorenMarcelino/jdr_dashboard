@@ -30,6 +30,7 @@
         "myGames": "Mes parties",
         "rules": "Règles",
         "lore": "Lore",
+        "stats": "Statistiques",
         "scenarios": "Scénarios"
     },
     "sectionTabs": {
@@ -37,7 +38,8 @@
         "board": "Partie",
         "scenarios": "Scénarios",
         "rules": "Règles",
-        "lore": "Lore"
+        "lore": "Lore",
+        "stats": "Statistiques"
     },
     "auth": {
         "login": {
@@ -145,12 +147,134 @@
             "scenariosLink": "Scénarios",
             "rulesLink": "Règles",
             "loreLink": "Lore",
+            "statsLink": "Statistiques",
             "sheetTitleFor": "Fiche — {username}",
             "selectPlayer": "Sélectionner un joueur",
             "sheetTitleDefault": "Fiche de personnage",
             "stageTitle": "Scène",
             "chatTitle": "Chat / Dés",
             "tarotTitle": "Cartomancie"
+        },
+        "stats": {
+            "title": "Statistiques de la partie",
+            "loading": "Chargement des statistiques…",
+            "error": "Impossible de charger les statistiques.",
+            "empty": "Pas encore assez d'activité pour des statistiques.",
+            "truncated": "Les statistiques ne portent que sur les messages les plus récents de la partie.",
+            "duration": {
+                "d": "j",
+                "h": "h",
+                "min": "min"
+            },
+            "cards": {
+                "rolls": "Jets de dés",
+                "rollsHint": "{dice} dés lancés",
+                "pips": "Points cumulés",
+                "sessions": "Sessions",
+                "campaign": "Durée de campagne",
+                "medianDelay": "Délai médian entre messages"
+            },
+            "luck": {
+                "player": "Joueur",
+                "dice": "Dés",
+                "index": "Indice de chance",
+                "natMax": "Max nat.",
+                "natOne": "1 nat.",
+                "coldStreak": "Série froide",
+                "caveat": "L'indice compare les résultats obtenus à ceux attendus d'un dé équitable, en écarts-types ; il reste juste quel que soit le nombre de dés, mais il en faut beaucoup pour distinguer un vrai écart d'un simple hasard."
+            },
+            "badges": {
+                "none": "Pas encore assez d'activité pour décerner des badges.",
+                "blessed": {
+                    "title": "Le Béni des Dés",
+                    "hint": "meilleur indice de chance"
+                },
+                "cursed": {
+                    "title": "Le Maudit",
+                    "hint": "pire indice de chance"
+                },
+                "critic": {
+                    "title": "Le Critique",
+                    "hint": "le plus de réussites critiques"
+                },
+                "chatterbox": {
+                    "title": "Le Bavard",
+                    "hint": "le plus de messages"
+                },
+                "novelist": {
+                    "title": "Le Romancier",
+                    "hint": "les messages les plus longs"
+                },
+                "slowpoke": {
+                    "title": "Le Temporisateur",
+                    "hint": "le plus lent à répondre"
+                },
+                "highRoller": {
+                    "title": "Le Flambeur",
+                    "hint": "le plus gros lot de dés d'un coup"
+                },
+                "nightOwl": {
+                    "title": "Le Noctambule",
+                    "hint": "la plus forte part de messages la nuit"
+                }
+            },
+            "charts": {
+                "d20Title": "Répartition des faces du d20",
+                "d20Hint": "Sur un dé équitable et beaucoup de jets, les barres s'égalisent.",
+                "diceTypeTitle": "Dés lancés par type",
+                "speechTitle": "Part de parole"
+            },
+            "heatmap": {
+                "title": "Activité par heure",
+                "mon": "Lun",
+                "tue": "Mar",
+                "wed": "Mer",
+                "thu": "Jeu",
+                "fri": "Ven",
+                "sat": "Sam",
+                "sun": "Dim"
+            },
+            "records": {
+                "title": "Records de la campagne",
+                "best": "Meilleur jet",
+                "worst": "Pire jet"
+            },
+            "words": {
+                "wordsTitle": "Mots les plus utilisés",
+                "emojisTitle": "Emojis les plus utilisés"
+            },
+            "chatTable": {
+                "title": "Messages par joueur",
+                "player": "Joueur",
+                "messages": "Messages",
+                "text": "Texte",
+                "dice": "Jets",
+                "avgLength": "Longueur moy.",
+                "replyDelay": "Délai médian"
+            },
+            "export": {
+                "button": "Exporter",
+                "csv": "Tableur (CSV)",
+                "json": "Données complètes (JSON)"
+            },
+            "breakdown": {
+                "title": "Dés par joueur et par type",
+                "hint": "Moyenne en % : la face obtenue ramenée à l’échelle du dé (50 % = chance normale), comparable entre types de dés. Meilleur et pire se comparent en écarts-types.",
+                "allPlayers": "Tous les joueurs",
+                "allTypes": "Tous types",
+                "columns": {
+                    "player": "Joueur",
+                    "diceType": "Type de dé",
+                    "rolls": "Jets",
+                    "dice": "Dés",
+                    "average": "Moyenne",
+                    "averagePct": "Moyenne (%)",
+                    "best": "Meilleur",
+                    "bestDie": "Dé du meilleur",
+                    "worst": "Pire",
+                    "worstDie": "Dé du pire"
+                }
+            }
         }
     },
     "bento": {

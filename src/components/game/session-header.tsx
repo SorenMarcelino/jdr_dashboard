@@ -30,6 +30,12 @@ export function SessionHeader({ game, gameId, isMJ }: SessionHeaderProps) {
                 >
                     {t("loreLink")}
                 </Link>
+                <Link
+                    href={`/game/${gameId}/stats`}
+                    className="px-2.5 py-1 rounded-md bg-muted hover:bg-accent text-foreground font-medium transition-colors"
+                >
+                    {t("statsLink")}
+                </Link>
                 {isMJ && (
                     <>
                         <Link

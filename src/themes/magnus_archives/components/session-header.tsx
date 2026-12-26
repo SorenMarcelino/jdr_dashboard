@@ -41,6 +41,7 @@ export function ArchivesSessionHeader({ game, gameId, isMJ }: SessionHeaderProps
         ...(isMJ ? [{ href: `/game/${gameId}/scenario`, label: ts("scenariosLink"), current: false }] : []),
         { href: `/game/${gameId}/rules`, label: ts("rulesLink"), current: false },
         { href: `/game/${gameId}/lore`, label: ts("loreLink"), current: false },
+        { href: `/game/${gameId}/stats`, label: ts("statsLink"), current: false },
     ];
 
     const copyCode = async () => {

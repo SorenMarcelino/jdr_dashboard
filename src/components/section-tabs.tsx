@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { getLastScenario } from "@/lib/section-memory";
 
-export type GameSection = "board" | "scenarios" | "rules" | "lore";
+export type GameSection = "board" | "scenarios" | "rules" | "lore" | "stats";
 
 type Props = {
     gameId: string;
@@ -18,7 +18,7 @@ type Props = {
 };
 
 /**
- * Onglets Partie · Scénarios · Règles · Lore, sous le fil d'Ariane des pages
+ * Onglets Partie · Scénarios · Règles · Lore · Statistiques, sous le fil d'Ariane des pages
  * de section : on passe de l'une à l'autre en un clic. Depuis Règles ou Lore,
  * « Scénarios » rouvre le dernier scénario consulté (sinon la liste) ; chaque
  * section rouvre elle-même sa dernière entrée ou page (voir section-memory).
@@ -45,6 +45,7 @@ export function SectionTabs({ gameId, current, isMJ, actions }: Props) {
         ...(isMJ ? [{ id: "scenarios" as const, href: scenariosHref, label: t("scenarios") }] : []),
         { id: "rules", href: `${base}/rules`, label: t("rules") },
         { id: "lore", href: `${base}/lore`, label: t("lore") },
+        { id: "stats", href: `${base}/stats`, label: t("stats") },
     ];
 
     return (

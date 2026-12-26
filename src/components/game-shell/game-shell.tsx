@@ -33,13 +33,15 @@ function parseLocation(pathname: string, gameId: string): { section: GameSection
             return { section: "rules", scenarioId: null };
         case "lore":
             return { section: "lore", scenarioId: null };
+        case "stats":
+            return { section: "stats", scenarioId: null };
         default:
             return { section: "board", scenarioId: null };
     }
 }
 
 /**
- * Coquille commune aux pages d'une partie (plateau, Scénarios, Règles, Lore),
+ * Coquille commune aux pages d'une partie (plateau, Scénarios, Règles, Lore, Statistiques),
  * posée par app/game/[gameId]/layout.tsx. Un layout ne se démonte pas quand
  * on navigue entre ses pages : la navbar, le fil d'Ariane, les onglets, le
  * thème, la partie, la connexion temps réel, le chat et la Scène restent en
@@ -109,6 +111,7 @@ function GameShellFrame({ gameId, children }: { gameId: string; children: ReactN
         crumbs.push({ label: game?.name, href: base });
         if (section === "rules") crumbs.push({ label: tb("rules") });
         if (section === "lore") crumbs.push({ label: tb("lore") });
+        if (section === "stats") crumbs.push({ label: tb("stats") });
         if (section === "scenarios" && !scenarioId) crumbs.push({ label: tb("scenarios") });
         if (section === "scenarios" && scenarioId) {
             crumbs.push({ label: tb("scenarios"), href: `${base}/scenario` });
