@@ -1,14 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useRef, useState } from "react";
 import axios from "axios";
+import { useSWRConfig } from "swr";
 import { Plus, Search, Tags } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useScenario } from "@/contexts/ScenarioContext";
 import { PageListItem } from "./PageListItem";
+import { ScenarioThemeGroups } from "./ScenarioThemeGroups";
 import { SortableList } from "@/components/ui/sortable-list";
 import { SortableItem } from "@/components/ui/sortable-item";
 import { API_URL } from "@/lib/api";
+import { gameKeys, type PageSummary, type ScenarioPageDoc } from "@/lib/game-data";
+import { movePage, type ThemeMove } from "@/lib/scenario-themes";
 
 const API = API_URL;
 
@@ -23,23 +27,15 @@ export function ScenarioSidebar({ gameId, scenarioId }: Props) {
     const [groupByTag, setGroupByTag] = useState(false);
     const t = useTranslations("scenario.sidebar");
     const tWorkspace = useTranslations("scenario.workspace");
+    const { mutate } = useSWRConfig();
+    // Déplacements enregistrés l'un après l'autre. Un échec annule aussi ceux
+    // déjà en attente : ils partaient d'un sommaire que le serveur n'a pas.
+    const saveQueue = useRef<Promise<void>>(Promise.resolve());
+    const saveFailures = useRef(0);
 
     const filtered = pages.filter((p) =>
         p.title.toLowerCase().includes(search.toLowerCase())
     );
-
-    const groups = useMemo(() => {
-        if (!groupByTag) return null;
-        const map = new Map<string, typeof filtered>();
-        for (const page of filtered) {
-            const tags = page.tags.length > 0 ? page.tags : [t("noTag")];
-            for (const tag of tags) {
-                if (!map.has(tag)) map.set(tag, []);
-                map.get(tag)!.push(page);
-            }
-        }
-        return map;
-    }, [filtered, groupByTag, t]);
 
     const handleCreatePage = async () => {
         try {
@@ -75,6 +71,13 @@ export function ScenarioSidebar({ gameId, scenarioId }: Props) {
         }
     };
 
+    const saveOrder = (ordered: PageSummary[]) =>
+        axios.patch(
+            `${API}/games/${gameId}/scenarios/${scenarioId}/pages/reorder`,
+            { orders: ordered.map((p) => ({ pageId: p._id, order: p.order })) },
+            { withCredentials: true }
+        );
+
     const handleReorder = async (newIds: string[]) => {
         const reordered = newIds
             .map((id) => pages.find((p) => p._id === id))
@@ -82,15 +85,52 @@ export function ScenarioSidebar({ gameId, scenarioId }: Props) {
             .map((p, index) => ({ ...p, order: index }));
         setPages(reordered);
         try {
-            await axios.patch(
-                `${API}/games/${gameId}/scenarios/${scenarioId}/pages/reorder`,
-                { orders: reordered.map((p) => ({ pageId: p._id, order: p.order })) },
-                { withCredentials: true }
-            );
+            await saveOrder(reordered);
         } catch (err) {
             console.error("Erreur réordonnancement:", err);
         }
     };
+
+    const handleThemeMove = (move: ThemeMove) => {
+        const next = movePage(pages, move);
+        if (next === pages) return;
+        const { pageId } = move;
+        const tags = next.find((p) => p._id === pageId)?.tags ?? [];
+        const tagsChanged = move.from !== move.to;
+        const orderChanged = next.some((p, i) => p._id !== pages[i]._id);
+        setPages(next);
+
+        const failuresBefore = saveFailures.current;
+        saveQueue.current = saveQueue.current.then(async () => {
+            if (saveFailures.current !== failuresBefore) return;
+            try {
+                if (tagsChanged) {
+                    const pageKey = gameKeys.scenarioPage(gameId, scenarioId, pageId);
+                    await axios.put(pageKey, { tags }, { withCredentials: true });
+                    void mutate(pageKey, (prev?: ScenarioPageDoc) => (prev ? { ...prev, tags } : prev), {
+                        revalidate: false,
+                    });
+                }
+                if (orderChanged) await saveOrder(next);
+            } catch (err) {
+                console.error("Erreur déplacement de page:", err);
+                saveFailures.current += 1;
+                setPages(pages);
+                void mutate(gameKeys.scenario(gameId, scenarioId));
+            }
+        });
+    };
+
+    const renderPage = (page: PageSummary) => (
+        <PageListItem
+            title={page.title}
+            tags={page.tags}
+            isActive={page._id === currentPageId}
+            isEntry={page._id === scenario?.entryPageId}
+            onClick={() => navigateToPage(page._id)}
+            onDelete={() => handleDeletePage(page._id)}
+        />
+    );
 
     return (
         <div className="w-64 border-r bg-background flex flex-col shrink-0">
@@ -124,52 +164,23 @@ export function ScenarioSidebar({ gameId, scenarioId }: Props) {
             </div>
 
             <div className="flex-1 overflow-y-auto p-2 space-y-0.5">
-                {groupByTag && groups ? (
-                    Array.from(groups.entries()).map(([tag, tagPages]) => (
-                        <div key={tag} className="mb-3">
-                            <h3 className="px-2 py-1 text-[0.625rem] uppercase tracking-wide text-muted-foreground font-semibold">
-                                {tag}
-                            </h3>
-                            {tagPages.map((page) => (
-                                <PageListItem
-                                    key={page._id}
-                                    title={page.title}
-                                    tags={page.tags}
-                                    isActive={page._id === currentPageId}
-                                    isEntry={page._id === scenario?.entryPageId}
-                                    onClick={() => navigateToPage(page._id)}
-                                    onDelete={() => handleDeletePage(page._id)}
-                                />
-                            ))}
-                        </div>
-                    ))
+                {groupByTag ? (
+                    <ScenarioThemeGroups
+                        pages={filtered}
+                        draggable={search.trim() === ""}
+                        onMove={handleThemeMove}
+                        renderPage={renderPage}
+                    />
                 ) : search.trim() === "" ? (
                     <SortableList ids={filtered.map((p) => p._id)} onReorder={handleReorder}>
                         {filtered.map((page) => (
                             <SortableItem key={page._id} id={page._id}>
-                                <PageListItem
-                                    title={page.title}
-                                    tags={page.tags}
-                                    isActive={page._id === currentPageId}
-                                    isEntry={page._id === scenario?.entryPageId}
-                                    onClick={() => navigateToPage(page._id)}
-                                    onDelete={() => handleDeletePage(page._id)}
-                                />
+                                {renderPage(page)}
                             </SortableItem>
                         ))}
                     </SortableList>
                 ) : (
-                    filtered.map((page) => (
-                        <PageListItem
-                            key={page._id}
-                            title={page.title}
-                            tags={page.tags}
-                            isActive={page._id === currentPageId}
-                            isEntry={page._id === scenario?.entryPageId}
-                            onClick={() => navigateToPage(page._id)}
-                            onDelete={() => handleDeletePage(page._id)}
-                        />
-                    ))
+                    filtered.map((page) => <div key={page._id}>{renderPage(page)}</div>)
                 )}
             </div>
 
