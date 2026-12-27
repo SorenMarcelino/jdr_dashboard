@@ -56,6 +56,7 @@ export const updateScenarioSchema = z.object({
     description: z.string().max(5000).optional(),
     currentPageId: z.string().nullable().optional(),
     entryPageId: z.string().nullable().optional(),
+    themeOrder: z.array(z.string().max(50)).optional(),
 });
 
 export const createPageSchema = z.object({

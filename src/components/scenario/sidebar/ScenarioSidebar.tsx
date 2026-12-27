@@ -12,7 +12,14 @@ import { SortableList } from "@/components/ui/sortable-list";
 import { SortableItem } from "@/components/ui/sortable-item";
 import { API_URL } from "@/lib/api";
 import { gameKeys, type PageSummary, type ScenarioPageDoc } from "@/lib/game-data";
-import { movePage, type ThemeMove } from "@/lib/scenario-themes";
+import {
+    movePage,
+    moveTheme,
+    nextThemeOrder,
+    orderThemes,
+    sameOrder,
+    type ThemeMove,
+} from "@/lib/scenario-themes";
 
 const API = API_URL;
 
@@ -32,6 +39,9 @@ export function ScenarioSidebar({ gameId, scenarioId }: Props) {
     // déjà en attente : ils partaient d'un sommaire que le serveur n'a pas.
     const saveQueue = useRef<Promise<void>>(Promise.resolve());
     const saveFailures = useRef(0);
+
+    const savedThemes = scenario?.themeOrder ?? [];
+    const themes = orderThemes(pages, savedThemes);
 
     const filtered = pages.filter((p) =>
         p.title.toLowerCase().includes(search.toLowerCase())
@@ -91,34 +101,51 @@ export function ScenarioSidebar({ gameId, scenarioId }: Props) {
         }
     };
 
-    const handleThemeMove = (move: ThemeMove) => {
+    /** Affiche tout de suite le nouveau sommaire, puis l'enregistre à son tour. */
+    const applyOutline = (nextPages: PageSummary[], themeOrder: string[], savePages?: () => Promise<void>) => {
+        const themesChanged = !sameOrder(themeOrder, savedThemes);
+        setPages(nextPages, themeOrder);
+
+        const failuresBefore = saveFailures.current;
+        saveQueue.current = saveQueue.current.then(async () => {
+            if (saveFailures.current !== failuresBefore) return;
+            try {
+                await savePages?.();
+                if (themesChanged) {
+                    await axios.put(gameKeys.scenario(gameId, scenarioId), { themeOrder }, { withCredentials: true });
+                }
+            } catch (err) {
+                console.error("Erreur enregistrement du sommaire:", err);
+                saveFailures.current += 1;
+                setPages(pages, savedThemes);
+                void mutate(gameKeys.scenario(gameId, scenarioId));
+            }
+        });
+    };
+
+    const handlePageMove = (move: ThemeMove) => {
         const next = movePage(pages, move);
         if (next === pages) return;
         const { pageId } = move;
         const tags = next.find((p) => p._id === pageId)?.tags ?? [];
         const tagsChanged = move.from !== move.to;
         const orderChanged = next.some((p, i) => p._id !== pages[i]._id);
-        setPages(next);
 
-        const failuresBefore = saveFailures.current;
-        saveQueue.current = saveQueue.current.then(async () => {
-            if (saveFailures.current !== failuresBefore) return;
-            try {
-                if (tagsChanged) {
-                    const pageKey = gameKeys.scenarioPage(gameId, scenarioId, pageId);
-                    await axios.put(pageKey, { tags }, { withCredentials: true });
-                    void mutate(pageKey, (prev?: ScenarioPageDoc) => (prev ? { ...prev, tags } : prev), {
-                        revalidate: false,
-                    });
-                }
-                if (orderChanged) await saveOrder(next);
-            } catch (err) {
-                console.error("Erreur déplacement de page:", err);
-                saveFailures.current += 1;
-                setPages(pages);
-                void mutate(gameKeys.scenario(gameId, scenarioId));
+        applyOutline(next, nextThemeOrder(pages, next, savedThemes), async () => {
+            if (tagsChanged) {
+                const pageKey = gameKeys.scenarioPage(gameId, scenarioId, pageId);
+                await axios.put(pageKey, { tags }, { withCredentials: true });
+                void mutate(pageKey, (prev?: ScenarioPageDoc) => (prev ? { ...prev, tags } : prev), {
+                    revalidate: false,
+                });
             }
+            if (orderChanged) await saveOrder(next);
         });
+    };
+
+    const handleThemeMove = (theme: string, index: number) => {
+        const next = moveTheme(themes, theme, index);
+        if (next !== themes) applyOutline(pages, next);
     };
 
     const renderPage = (page: PageSummary) => (
@@ -168,7 +195,9 @@ export function ScenarioSidebar({ gameId, scenarioId }: Props) {
                     <ScenarioThemeGroups
                         pages={filtered}
                         draggable={search.trim() === ""}
-                        onMove={handleThemeMove}
+                        themes={themes}
+                        onMovePage={handlePageMove}
+                        onMoveTheme={handleThemeMove}
                         renderPage={renderPage}
                     />
                 ) : search.trim() === "" ? (

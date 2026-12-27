@@ -1,32 +1,76 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { NO_THEME, groupPagesByTheme, insertionIndex, movePage } from "./scenario-themes.ts";
+import {
+    NO_THEME,
+    groupPagesByTheme,
+    insertionIndex,
+    movePage,
+    moveTheme,
+    nextThemeOrder,
+    orderThemes,
+} from "./scenario-themes.ts";
 
 const make = (...defs) => defs.map(([_id, ...tags], order) => ({ _id, order, tags }));
 const ids = (pages) => pages.map((p) => p._id).join("");
 const tagsOf = (pages, id) => pages.find((p) => p._id === id).tags;
 
-test("groupPagesByTheme : sans thème d'abord, puis ordre alphabétique et numérique", () => {
-    const groups = groupPagesByTheme(make(["a", "Acte 10"], ["b", "Acte 2"], ["c"], ["d", "Acte 2", "Acte 10"]));
+test("orderThemes : ordre enregistré, puis les autres selon l'ordre des pages", () => {
+    const pages = make(["a", "Lyon"], ["b", "Paris"], ["c"], ["d", "Berlin", "Paris"]);
+    assert.deepEqual(orderThemes(pages, []), ["Lyon", "Paris", "Berlin"]);
+    assert.deepEqual(orderThemes(pages, ["Berlin", "Disparu"]), ["Berlin", "Lyon", "Paris"]);
+});
+
+test("nextThemeOrder : un nouveau thème va en bas, même sur la première page", () => {
+    const before = make(["a"], ["b", "Paris"], ["c", "Lyon"]);
+    const after = make(["a", "Arrivée"], ["b", "Paris"], ["c", "Lyon"]);
+    assert.deepEqual(nextThemeOrder(before, after, []), ["Paris", "Lyon", "Arrivée"]);
+    assert.deepEqual(nextThemeOrder(before, after, ["Lyon", "Paris"]), ["Lyon", "Paris", "Arrivée"]);
+});
+
+test("nextThemeOrder : déplacer une page ne déplace pas les sections", () => {
+    const before = make(["a", "Paris"], ["b", "Lyon"]);
+    const after = make(["b", "Lyon"], ["a", "Paris"]);
+    assert.deepEqual(nextThemeOrder(before, after, []), ["Paris", "Lyon"]);
+});
+
+test("nextThemeOrder : un thème vidé disparaît, et revient en bas s'il est recréé", () => {
+    const full = make(["a", "Paris"], ["b", "Lyon"]);
+    const without = make(["a"], ["b", "Lyon"]);
+    assert.deepEqual(nextThemeOrder(full, without, ["Paris", "Lyon"]), ["Lyon"]);
+    assert.deepEqual(nextThemeOrder(without, full, ["Paris", "Lyon"]), ["Lyon", "Paris"]);
+});
+
+test("moveTheme : change la place d'un thème, même tableau si rien ne change", () => {
+    const themes = ["A", "B", "C"];
+    assert.deepEqual(moveTheme(themes, "C", 0), ["C", "A", "B"]);
+    assert.deepEqual(moveTheme(themes, "A", 2), ["B", "C", "A"]);
+    assert.equal(moveTheme(themes, "B", 1), themes);
+    assert.equal(moveTheme(themes, "?", 0), themes);
+});
+
+test("groupPagesByTheme : sans thème d'abord, puis les thèmes dans l'ordre donné", () => {
+    const pages = make(["a", "Paris"], ["b", "Lyon"], ["c"], ["d", "Lyon", "Paris"]);
     assert.deepEqual(
-        groups.map((g) => [g.theme, ids(g.pages)]),
-        [[NO_THEME, "c"], ["Acte 2", "bd"], ["Acte 10", "ad"]]
+        groupPagesByTheme(pages, ["Paris", "Lyon"]).map((g) => [g.theme, ids(g.pages)]),
+        [[NO_THEME, "c"], ["Paris", "ad"], ["Lyon", "bd"]]
     );
 });
 
 test("groupPagesByTheme : section sans thème présente même vide, thème homonyme distinct", () => {
-    const groups = groupPagesByTheme(make(["a", "Sans thème"]));
+    const groups = groupPagesByTheme(make(["a", "Sans thème"]), ["Sans thème"]);
     assert.deepEqual(groups.map((g) => [g.theme, ids(g.pages)]), [[NO_THEME, ""], ["Sans thème", "a"]]);
 });
 
 test("groupPagesByTheme : un thème en double ne répète pas la page", () => {
-    assert.equal(ids(groupPagesByTheme(make(["a", "X", "X"]))[1].pages), "a");
+    const pages = make(["a", "X", "X"]);
+    assert.deepEqual(groupPagesByTheme(pages, orderThemes(pages, [])).map((g) => ids(g.pages)), ["", "a"]);
 });
 
-test("insertionIndex : avant, après, titre de section, soi-même", () => {
+test("insertionIndex : avant, après, haut ou bas de section, soi-même", () => {
     assert.equal(insertionIndex(["a", "b"], "z", "b", false), 1);
     assert.equal(insertionIndex(["a", "b"], "z", "b", true), 2);
     assert.equal(insertionIndex(["a", "b"], "z", null, false), 0);
+    assert.equal(insertionIndex(["a", "z", "b"], "z", null, true), 2);
     assert.equal(insertionIndex(["a", "b", "c"], "a", "c", true), 2);
     assert.equal(insertionIndex(["a", "b", "c"], "b", "b", true), 1);
 });

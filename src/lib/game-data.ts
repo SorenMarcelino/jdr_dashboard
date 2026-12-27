@@ -46,6 +46,8 @@ export type ScenarioData = {
     entryPageId: string | null;
     currentPageId: string | null;
     gameId: string;
+    /** Ordre enregistré des thèmes ; peut être incomplet (cf. orderThemes). */
+    themeOrder: string[];
 };
 
 export type PageSummary = {
@@ -136,7 +138,7 @@ export function useScenarios(gameId: string) {
 export function useScenarioDetail(gameId: string, scenarioId: string | null) {
     return useSWR<ScenarioDetail>(scenarioId ? gameKeys.scenario(gameId, scenarioId) : null, (url: string) =>
         getData(url, (d) => {
-            const s = d.scenario as ScenarioData;
+            const s = d.scenario as ScenarioData & { themeOrder?: string[] };
             const pages = (d.pages as (PageSummary & { tags?: string[] })[]) ?? [];
             return {
                 scenario: {
@@ -146,6 +148,7 @@ export function useScenarioDetail(gameId: string, scenarioId: string | null) {
                     entryPageId: s.entryPageId,
                     currentPageId: s.currentPageId,
                     gameId,
+                    themeOrder: s.themeOrder ?? [],
                 },
                 pages: pages.map((p) => ({ _id: p._id, title: p.title, order: p.order, tags: p.tags || [] })),
             };

@@ -13,7 +13,8 @@ type ScenarioContextType = {
     /** Erreur de chargement (scénario supprimé, accès refusé…). */
     error: unknown;
     pages: PageSummary[];
-    setPages: (p: PageSummary[]) => void;
+    /** Remplace le sommaire et, s'il est donné, l'ordre des thèmes. */
+    setPages: (p: PageSummary[], themeOrder?: string[]) => void;
     currentPageId: string | null;
     navigateToPage: (pageId: string) => void;
     mode: "edit" | "read";
@@ -21,7 +22,6 @@ type ScenarioContextType = {
     addPage: (page: PageSummary) => void;
     removePage: (pageId: string) => void;
     updatePageTitle: (pageId: string, title: string) => void;
-    updatePageTags: (pageId: string, tags: string[]) => void;
 };
 
 const ScenarioContext = createContext<ScenarioContextType | null>(null);
@@ -66,7 +66,19 @@ export function ScenarioProvider({
         [mutate]
     );
 
-    const setPages = useCallback((p: PageSummary[]) => updatePages(() => p), [updatePages]);
+    const setPages = useCallback(
+        (pages: PageSummary[], themeOrder?: string[]) =>
+            void mutate(
+                (prev) =>
+                    prev && {
+                        ...prev,
+                        pages,
+                        scenario: themeOrder ? { ...prev.scenario, themeOrder } : prev.scenario,
+                    },
+                LOCAL
+            ),
+        [mutate]
+    );
 
     const addPage = useCallback((page: PageSummary) => updatePages((prev) => [...prev, page]), [updatePages]);
 
@@ -81,12 +93,6 @@ export function ScenarioProvider({
     const updatePageTitle = useCallback(
         (pageId: string, title: string) =>
             updatePages((prev) => prev.map((p) => (p._id === pageId ? { ...p, title } : p))),
-        [updatePages]
-    );
-
-    const updatePageTags = useCallback(
-        (pageId: string, tags: string[]) =>
-            updatePages((prev) => prev.map((p) => (p._id === pageId ? { ...p, tags } : p))),
         [updatePages]
     );
 
@@ -105,7 +111,6 @@ export function ScenarioProvider({
                 addPage,
                 removePage,
                 updatePageTitle,
-                updatePageTags,
             }}
         >
             {children}

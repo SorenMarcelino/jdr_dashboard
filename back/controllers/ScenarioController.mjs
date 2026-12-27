@@ -99,12 +99,13 @@ export async function updateScenario(req, res, next) {
         const { gameId, scenarioId } = req.params;
         await assertMJAccess(gameId, req.user._id);
 
-        const { title, description, currentPageId, entryPageId } = req.body;
+        const { title, description, currentPageId, entryPageId, themeOrder } = req.body;
         const updates = {};
         if (title !== undefined) updates.title = title;
         if (description !== undefined) updates.description = description;
         if (currentPageId !== undefined) updates.currentPageId = currentPageId;
         if (entryPageId !== undefined) updates.entryPageId = entryPageId;
+        if (themeOrder !== undefined) updates.themeOrder = themeOrder;
 
         const scenario = await Scenario.findOneAndUpdate(
             { _id: scenarioId, gameId },

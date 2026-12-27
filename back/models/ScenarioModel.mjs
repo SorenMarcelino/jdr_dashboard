@@ -26,6 +26,9 @@ const scenarioSchema = new mongoose.Schema({
         ref: "ScenarioPage",
         default: null,
     },
+    // Ordre des sections « Par thème ». Les thèmes vivent dans les pages
+    // (tags) : ceux qui manquent ici s'affichent à la suite.
+    themeOrder: { type: [String], default: [] },
     createdBy: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",

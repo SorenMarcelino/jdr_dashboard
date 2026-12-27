@@ -21,6 +21,7 @@ import type { LinkSource } from "@/lib/internal-links";
 import { TagEditor } from "../sidebar/TagEditor";
 import { API_URL } from "@/lib/api";
 import { gameKeys, useScenarioPage, type RichContent, type ScenarioPageDoc } from "@/lib/game-data";
+import { nextThemeOrder, sameOrder } from "@/lib/scenario-themes";
 import { useDebouncedSave } from "@/hooks/use-debounced-save";
 import { useEditorDocument } from "@/hooks/use-editor-document";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
@@ -41,7 +42,8 @@ type PagePatch = {
 };
 
 export function ScenarioEditor({ gameId, scenarioId }: Props) {
-    const { currentPageId, updatePageTitle, updatePageTags, pages } = useScenario();
+    const { currentPageId, updatePageTitle, setPages, pages, scenario } = useScenario();
+    const savedThemes = scenario?.themeOrder;
     const { mutate } = useSWRConfig();
     const [saving, setSaving] = useState(false);
     const [lastSaved, setLastSaved] = useState<Date | null>(null);
@@ -175,7 +177,9 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
     const handleTagsChange = useCallback(
         async (tags: string[]) => {
             if (!currentPageId) return;
-            updatePageTags(currentPageId, tags);
+            const nextPages = pages.map((p) => (p._id === currentPageId ? { ...p, tags } : p));
+            const themeOrder = nextThemeOrder(pages, nextPages, savedThemes ?? []);
+            setPages(nextPages, themeOrder);
             try {
                 await axios.put(
                     `${API}/games/${gameId}/scenarios/${scenarioId}/pages/${currentPageId}`,
@@ -187,11 +191,14 @@ export function ScenarioEditor({ gameId, scenarioId }: Props) {
                     (prev?: ScenarioPageDoc) => (prev ? { ...prev, tags } : prev),
                     { revalidate: false }
                 );
+                if (!sameOrder(themeOrder, savedThemes ?? [])) {
+                    await axios.put(gameKeys.scenario(gameId, scenarioId), { themeOrder }, { withCredentials: true });
+                }
             } catch (err) {
                 console.error("Erreur sauvegarde thèmes:", err);
             }
         },
-        [currentPageId, gameId, scenarioId, updatePageTags, mutate, pageKey]
+        [currentPageId, gameId, scenarioId, pages, savedThemes, setPages, mutate, pageKey]
     );
 
     const openPopover = useCallback(

@@ -7,6 +7,7 @@ import {
     joinGameSchema,
     reorderScenariosSchema,
     reorderPagesSchema,
+    updateScenarioSchema,
     createKnowledgeEntrySchema,
     updateKnowledgeEntrySchema,
     reorderKnowledgeEntriesSchema,
@@ -67,6 +68,13 @@ test("reorderScenariosSchema rejects an empty list", () => {
 
 test("reorderScenariosSchema rejects a missing order", () => {
     assert.ok(!reorderScenariosSchema.safeParse({ orders: [{ scenarioId: "abc123" }] }).success);
+});
+
+test("updateScenarioSchema keeps the theme order, which stays optional", () => {
+    const r = updateScenarioSchema.safeParse({ themeOrder: ["Paris", "Lyon"] });
+    assert.deepEqual(r.data?.themeOrder, ["Paris", "Lyon"]);
+    assert.ok(updateScenarioSchema.safeParse({ title: "x" }).success);
+    assert.ok(!updateScenarioSchema.safeParse({ themeOrder: "Paris" }).success);
 });
 
 test("reorderPagesSchema accepts a list of pageId/order pairs", () => {

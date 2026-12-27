@@ -472,7 +472,8 @@
             "entryBadge": "Entrée",
             "deleteTitle": "Supprimer",
             "dragHandle": "Glisser pour réordonner",
-            "dragHandleTheme": "Glisser pour déplacer ou changer de thème",
+            "dragHandlePage": "Glisser pour déplacer ou changer de thème",
+            "dragHandleTheme": "Glisser pour déplacer le thème",
             "dropToClearTheme": "Déposer ici pour retirer le thème",
             "removeTag": "Retirer ce thème",
             "addTagPlaceholder": "+ thème"

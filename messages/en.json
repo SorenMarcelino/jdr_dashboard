@@ -472,7 +472,8 @@
             "entryBadge": "Entry",
             "deleteTitle": "Delete",
             "dragHandle": "Drag to reorder",
-            "dragHandleTheme": "Drag to move or change theme",
+            "dragHandlePage": "Drag to move or change theme",
+            "dragHandleTheme": "Drag to move the theme",
             "dropToClearTheme": "Drop here to remove the theme",
             "removeTag": "Remove this theme",
             "addTagPlaceholder": "+ theme"
