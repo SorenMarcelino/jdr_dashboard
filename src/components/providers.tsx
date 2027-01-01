@@ -5,6 +5,7 @@ import { SWRConfig } from "swr";
 import { ThemeProvider } from "@/components/dark-mode-toggle/theme-provider";
 import { getGameThemeColorScheme } from "@/config/gameThemes";
 import { swrFetcher } from "@/lib/game-data";
+import { guardNumberInputsFromWheel } from "@/lib/number-wheel-guard";
 // Import à effet de bord : enregistre l'intercepteur axios (refresh token)
 // et les valeurs par défaut (withCredentials) au chargement côté client.
 import "@/lib/api";
@@ -47,6 +48,8 @@ export function Providers({
     nonce?: string;
 }) {
     const [forcedTheme, setForcedTheme] = React.useState<ForcedTheme>(initialForcedTheme);
+
+    React.useEffect(() => guardNumberInputsFromWheel(document), []);
 
     return (
         <SWRConfig value={SWR_OPTIONS}>

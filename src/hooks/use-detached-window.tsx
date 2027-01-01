@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { guardNumberInputsFromWheel } from "@/lib/number-wheel-guard";
 
 // Copie dans la popup toutes les feuilles de style du document parent
 // (Tailwind est injecté en <style>/<link> par Next). Même origine → pas de
@@ -54,6 +55,8 @@ export function openDetachedWindow({
     popup.document.title = title;
     copyStyles(document, popup.document);
     copyTheme(document, popup.document);
+    // La popup a son propre document ; l'écouteur disparaît avec elle.
+    guardNumberInputsFromWheel(popup.document);
 
     popup.document.body.style.margin = "0";
     const mount = popup.document.createElement("div");
