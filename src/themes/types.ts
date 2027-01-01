@@ -2,6 +2,7 @@ import type { ComponentType, ReactNode } from "react";
 import type { ChatMessage } from "@/contexts/SocketContext";
 import type { DiceType } from "@/config/diceConfig";
 import type { SheetInstance, Template } from "@/components/character-sheet/GenericCharacterSheet";
+import type { SheetSave } from "@/hooks/use-sheet-autosave";
 import type { TarotGrant, TarotState } from "@/config/tarot";
 
 /** Infos de la partie dont l'en-tête de session a besoin. */
@@ -66,7 +67,7 @@ export type CharacterSheetProps = {
     template: Template;
     instance: SheetInstance | null;
     isEditable: boolean;
-    onSave: (values: Record<string, unknown>) => Promise<void>;
+    onSave: SheetSave;
 };
 
 export type TarotTableProps = {

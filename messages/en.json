@@ -285,8 +285,11 @@
         "loading": "Loading character sheet...",
         "loadError": "Could not load the character sheet.",
         "templateNotFound": "Template not found.",
-        "save": "Save",
-        "saving": "Saving...",
+        "autosave": "Saves automatically",
+        "saving": "Saving…",
+        "saved": "Saved",
+        "saveFailed": "Could not save",
+        "retry": "Retry",
         "fields": {
             "strength": "Strength",
             "dexterity": "Dexterity",

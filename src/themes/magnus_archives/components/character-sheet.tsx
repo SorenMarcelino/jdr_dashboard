@@ -1,10 +1,13 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { CharacterSheetProps } from "@/themes/types";
+import { useSheetAutosave } from "@/hooks/use-sheet-autosave";
+import { SheetNumberInput } from "@/components/character-sheet/SheetNumberInput";
+import { SheetSaveStatus } from "@/components/character-sheet/SheetSaveStatus";
 
 // Fiche Magnus Archives (Cypher System) mise en page comme la fiche papier
 // officielle. Elle lit les champs du template « magnus_archives » par leur id
@@ -34,27 +37,16 @@ function SectionLabel({ children, className }: { children: ReactNode; className?
 
 export function ArchivesCharacterSheet({ template, instance, isEditable, onSave }: CharacterSheetProps) {
     const t = useTranslations("skins.magnus.sheet");
-    const tc = useTranslations("characterSheet");
     const readOnly = !isEditable;
 
     const defaults = Object.fromEntries(template.fields.map((f) => [f.id, f.defaultValue ?? null]));
-    const [values, setValues] = useState<Record<string, unknown>>(
-        instance?.values ? { ...defaults, ...instance.values } : defaults
+    const { values, set, status, flush, retry } = useSheetAutosave(
+        () => ({ ...defaults, ...instance?.values }),
+        onSave
     );
-    const [saving, setSaving] = useState(false);
 
     const str = (id: string) => (values[id] as string | null) ?? "";
     const num = (id: string) => Number(values[id] ?? 0) || 0;
-    const set = (id: string, value: unknown) => setValues((prev) => ({ ...prev, [id]: value }));
-
-    const handleSave = async () => {
-        setSaving(true);
-        try {
-            await onSave(values);
-        } finally {
-            setSaving(false);
-        }
-    };
 
     const damageField = template.fields.find((f) => f.id === "damage_track");
     const damageOptions = damageField?.options?.length ? damageField.options : DEFAULT_DAMAGE;
@@ -103,19 +95,12 @@ export function ArchivesCharacterSheet({ template, instance, isEditable, onSave 
     );
 
     return (
-        <div className="@container archives-text w-full">
+        <div className="@container archives-text w-full" onBlur={flush}>
             {/* Barre du dossier, collée en haut pendant le défilement */}
             <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-foreground bg-card px-4 py-2 @[640px]:px-6">
                 <span className="text-xs font-bold uppercase">{t("fileTitle")}</span>
                 {isEditable && (
-                    <button
-                        type="button"
-                        onClick={handleSave}
-                        disabled={saving}
-                        className="archives-label h-9 bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"
-                    >
-                        {saving ? tc("saving") : tc("save")}
-                    </button>
+                    <SheetSaveStatus status={status} onRetry={retry} className="archives-label text-sm" />
                 )}
             </div>
 
@@ -135,11 +120,10 @@ export function ArchivesCharacterSheet({ template, instance, isEditable, onSave 
                     {(["tier", "effort", "xp"] as const).map((id) => (
                         <label key={id} className="flex flex-1 basis-24 flex-col gap-0.5 border-r border-foreground px-4 py-2">
                             <span className="archives-label text-[0.8125rem] font-bold uppercase">{t(id)}</span>
-                            <input
-                                type="number"
+                            <SheetNumberInput
                                 min={0}
                                 value={num(id)}
-                                onChange={(e) => set(id, Number(e.target.value))}
+                                onValueChange={(n) => set(id, n)}
                                 disabled={readOnly}
                                 className="archives-display w-full bg-transparent text-3xl leading-tight outline-none"
                             />
@@ -179,11 +163,10 @@ export function ArchivesCharacterSheet({ template, instance, isEditable, onSave 
                                     <span className="archives-label text-[1.0625rem] font-bold uppercase">{label}</span>
                                     <label className="flex items-baseline gap-1 text-[0.8125rem]">
                                         {t("edge")}
-                                        <input
-                                            type="number"
+                                        <SheetNumberInput
                                             min={0}
                                             value={num(`${pool}_edge`)}
-                                            onChange={(e) => set(`${pool}_edge`, Number(e.target.value))}
+                                            onValueChange={(n) => set(`${pool}_edge`, n)}
                                             disabled={readOnly}
                                             className="archives-line w-[3ch] text-center font-bold"
                                         />
@@ -200,21 +183,19 @@ export function ArchivesCharacterSheet({ template, instance, isEditable, onSave 
                                         −
                                     </button>
                                     <span className="flex min-w-0 items-baseline gap-1">
-                                        <input
-                                            type="number"
+                                        <SheetNumberInput
                                             min={0}
                                             value={current}
-                                            onChange={(e) => set(`${pool}_current`, Number(e.target.value))}
+                                            onValueChange={(n) => set(`${pool}_current`, n)}
                                             disabled={readOnly}
                                             aria-label={label}
                                             className="archives-display w-[2.2ch] bg-transparent text-right text-5xl leading-none outline-none"
                                         />
                                         <span className="text-sm">/</span>
-                                        <input
-                                            type="number"
+                                        <SheetNumberInput
                                             min={0}
                                             value={max}
-                                            onChange={(e) => set(`${pool}_max`, Number(e.target.value))}
+                                            onValueChange={(n) => set(`${pool}_max`, n)}
                                             disabled={readOnly}
                                             aria-label={t("poolMax", { pool: label })}
                                             className="archives-line w-[3.5ch] text-sm"

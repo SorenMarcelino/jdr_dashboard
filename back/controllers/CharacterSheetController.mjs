@@ -3,6 +3,13 @@ import CharacterSheetInstance from "../models/CharacterSheetInstanceModel.mjs";
 import { Game } from "../models/GameModel.mjs";
 import { assertMJAccess, assertGameAccess } from "../utils/gameAccess.mjs";
 
+// La fiche envoie seulement les champs modifiés. Mongoose n'écrit que ces clés
+// ($set values.<champ>) : le MJ et le joueur peuvent modifier la même fiche en
+// même temps sans s'effacer l'un l'autre.
+function mergeValues(sheet, values) {
+    for (const [id, value] of Object.entries(values)) sheet.values.set(id, value);
+}
+
 // GET /character-sheets/templates
 export async function getAllTemplates(req, res, next) {
     try {
@@ -114,7 +121,7 @@ export async function updateSheet(req, res, next) {
             return res.status(403).json({ success: false, message: "Accès refusé." });
         }
 
-        sheet.values = values;
+        mergeValues(sheet, values);
         await sheet.save();
 
         res.json({ success: true, sheet });
@@ -181,7 +188,7 @@ export async function updateNpcSheet(req, res, next) {
             return res.status(404).json({ success: false, message: "Fiche PNJ introuvable." });
         }
 
-        if (values !== undefined) sheet.values = values;
+        if (values !== undefined) mergeValues(sheet, values);
         if (npcName !== undefined) sheet.npcName = npcName;
         if (npcCategory !== undefined) sheet.npcCategory = npcCategory;
         await sheet.save();

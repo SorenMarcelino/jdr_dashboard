@@ -40,6 +40,9 @@ export default function GamePage() {
             </div>
         ) : selectedPlayer ? (
             <CharacterSheetViewer
+                // Une fiche par joueur : ce qui attend d'être enregistré part
+                // vers celle du joueur que l'on quitte.
+                key={selectedPlayer._id}
                 systemId={systemId}
                 gameId={gameId}
                 playerId={selectedPlayer._id}

@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Input } from "@/components/ui/input";
+import { Input, inputClassName } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import { SheetNumberInput } from "./SheetNumberInput";
 
 export type FieldType =
     | "text"
@@ -70,15 +72,14 @@ export function CharacterSheetField({ field, value, onChange, readOnly = false }
         return (
             <div className="flex flex-col gap-1">
                 <Label htmlFor={id} className="text-xs font-medium">{displayLabel}</Label>
-                <Input
+                <SheetNumberInput
                     id={id}
-                    type="number"
                     min={field.min ?? undefined}
                     max={field.max ?? undefined}
-                    value={(value as number) ?? 0}
-                    onChange={(e) => onChange(id, Number(e.target.value))}
+                    value={Number(value ?? 0) || 0}
+                    onValueChange={(n) => onChange(id, n)}
                     disabled={readOnly}
-                    className="h-7 text-sm w-full"
+                    className={cn(inputClassName, "h-7 text-sm w-full")}
                 />
             </div>
         );

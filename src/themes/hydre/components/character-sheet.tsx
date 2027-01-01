@@ -1,10 +1,13 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { CharacterSheetProps } from "@/themes/types";
+import { useSheetAutosave } from "@/hooks/use-sheet-autosave";
+import { SheetNumberInput } from "@/components/character-sheet/SheetNumberInput";
+import { SheetSaveStatus } from "@/components/character-sheet/SheetSaveStatus";
 import { BrassRing, DecorGear, GearMedallion, Plaque } from "./ornaments";
 
 // Fiche Hydre mise en page comme la fiche papier du livre de base :
@@ -42,27 +45,16 @@ function Tag({ children }: { children: ReactNode }) {
 
 export function HydreCharacterSheet({ template, instance, isEditable, onSave }: CharacterSheetProps) {
     const t = useTranslations("skins.hydre.sheet");
-    const tc = useTranslations("characterSheet");
     const readOnly = !isEditable;
 
     const defaults = Object.fromEntries(template.fields.map((f) => [f.id, f.defaultValue ?? null]));
-    const [values, setValues] = useState<Record<string, unknown>>(
-        instance?.values ? { ...defaults, ...instance.values } : defaults
+    const { values, set, status, flush, retry } = useSheetAutosave(
+        () => ({ ...defaults, ...instance?.values }),
+        onSave
     );
-    const [saving, setSaving] = useState(false);
 
     const str = (id: string) => (values[id] as string | null) ?? "";
     const num = (id: string) => Number(values[id] ?? 0) || 0;
-    const set = (id: string, value: unknown) => setValues((prev) => ({ ...prev, [id]: value }));
-
-    const handleSave = async () => {
-        setSaving(true);
-        try {
-            await onSave(values);
-        } finally {
-            setSaving(false);
-        }
-    };
 
     // Compétences et lignes d'armes : pilotées par le template (ordre et libellés).
     const skills = template.fields.filter((f) => f.section === "skills");
@@ -70,13 +62,11 @@ export function HydreCharacterSheet({ template, instance, isEditable, onSave }: 
     const skillLabel = (id: string, fallback: string) => (t.has(`skillNames.${id}`) ? t(`skillNames.${id}`) : fallback);
 
     const numberInput = (id: string, label: string, className: string, max?: number) => (
-        <input
-            type="number"
-            inputMode="numeric"
+        <SheetNumberInput
             min={0}
             max={max}
             value={num(id)}
-            onChange={(e) => set(id, Number(e.target.value))}
+            onValueChange={(n) => set(id, n)}
             disabled={readOnly}
             aria-label={label}
             className={cn("bg-transparent text-center outline-none", className)}
@@ -109,19 +99,12 @@ export function HydreCharacterSheet({ template, instance, isEditable, onSave }: 
     const wounds = num("wounds");
 
     return (
-        <div className="@container hydre-paper hydre-text relative min-h-full w-full">
+        <div className="@container hydre-paper hydre-text relative min-h-full w-full" onBlur={flush}>
             {/* Barre de la fiche, collée en haut pendant le défilement */}
             <div className="hydre-paper sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[color:var(--hydre-brass-dark)]/40 px-4 py-2 @[640px]:px-6">
                 <span className="hydre-display min-w-0 truncate text-sm uppercase tracking-wide text-[color:var(--hydre-slate)]">{t("fileTitle")}</span>
                 {isEditable && (
-                    <button
-                        type="button"
-                        onClick={handleSave}
-                        disabled={saving}
-                        className="hydre-brass hydre-display h-9 shrink-0 rounded-sm px-4 text-sm uppercase disabled:opacity-60"
-                    >
-                        {saving ? tc("saving") : tc("save")}
-                    </button>
+                    <SheetSaveStatus status={status} onRetry={retry} className="hydre-text text-sm text-[color:var(--hydre-slate)]" />
                 )}
             </div>
 

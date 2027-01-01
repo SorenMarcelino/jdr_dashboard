@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { CharacterSheetField, FieldDef } from "./CharacterSheetField";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { useSheetAutosave, type SheetSave } from "@/hooks/use-sheet-autosave";
+import { SheetSaveStatus } from "./SheetSaveStatus";
 
 export type SectionDef = {
     id: string;
@@ -40,7 +40,7 @@ type Props = {
     template: Template;
     instance: SheetInstance | null;
     isEditable: boolean;
-    onSave: (values: Record<string, unknown>) => Promise<void>;
+    onSave: SheetSave;
 };
 
 // Container-query classes statiques (Tailwind ne supporte pas les classes dynamiques).
@@ -69,24 +69,14 @@ export function GenericCharacterSheet({ template, instance, isEditable, onSave }
     const defaultValues = Object.fromEntries(
         template.fields.map((f) => [f.id, f.defaultValue ?? null])
     );
-    const [values, setValues] = useState<Record<string, unknown>>(
-        instance?.values ? Object.fromEntries(Object.entries(instance.values)) : defaultValues
+    const { values, set, status, flush, retry } = useSheetAutosave(
+        () => (instance?.values ? { ...instance.values } : defaultValues),
+        onSave
     );
-    const [saving, setSaving] = useState(false);
-
-    const handleChange = (id: string, value: unknown) => {
-        setValues((prev) => ({ ...prev, [id]: value }));
-    };
-
-    const handleSave = async () => {
-        setSaving(true);
-        try { await onSave(values); }
-        finally { setSaving(false); }
-    };
 
     const renderField = (f: FieldDef) => (
         <div key={f.id} className={f.fullWidth ? "col-span-full" : undefined}>
-            <CharacterSheetField field={f} value={values[f.id]} onChange={handleChange} readOnly={!isEditable} />
+            <CharacterSheetField field={f} value={values[f.id]} onChange={set} readOnly={!isEditable} />
         </div>
     );
 
@@ -98,8 +88,19 @@ export function GenericCharacterSheet({ template, instance, isEditable, onSave }
     const groups = template.groups ?? [];
 
     return (
-        <div className="@container w-full">
+        <div className="@container w-full" onBlur={flush}>
             <div className="flex flex-col gap-4 p-3">
+                {/* Hauteur nulle : reste visible au défilement sans décaler la fiche */}
+                {isEditable && (
+                    <div className="sticky top-2 z-10 -mb-4 flex h-0 items-start justify-end">
+                        <SheetSaveStatus
+                            status={status}
+                            onRetry={retry}
+                            className="rounded-md border bg-background/90 px-2 py-0.5 text-muted-foreground"
+                        />
+                    </div>
+                )}
+
                 {template.name && (
                     <div className="flex items-baseline gap-2">
                         <span className="text-sm font-bold">{template.name}</span>
@@ -149,14 +150,6 @@ export function GenericCharacterSheet({ template, instance, isEditable, onSave }
                         </section>
                     );
                 })}
-
-                {isEditable && (
-                    <div className="flex justify-end pt-1">
-                        <Button onClick={handleSave} disabled={saving} size="sm">
-                            {saving ? t("saving") : t("save")}
-                        </Button>
-                    </div>
-                )}
             </div>
         </div>
     );

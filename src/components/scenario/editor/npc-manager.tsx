@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GenericCharacterSheet, type Template as SheetTemplate } from "@/components/character-sheet/GenericCharacterSheet";
+import { sendSheet } from "@/lib/sheet-request";
 import { NpcCategoryBadge } from "@/components/scenario/NpcCategoryBadge";
 import { API_URL } from "@/lib/api";
 import { groupNpcs, listCategories, matchesSearch, resolveCategory, sortNpcs } from "@/lib/npc-categories";
@@ -128,15 +129,13 @@ export function NpcManager({ gameId, systemId, open, onOpenChange }: Props) {
         }
     };
 
-    const handleSaveSheet = async (sheetId: string, values: Record<string, unknown>) => {
-        const { data } = await axios.put(
-            `${API}/games/${gameId}/npc-sheets/${sheetId}`,
-            { values },
-            { withCredentials: true }
+    // Champs modifiés seulement. La liste est mise à jour dès l'envoi : rouvrir
+    // la fiche aussitôt montre ce qui vient d'être saisi.
+    const handleSaveSheet = async (sheetId: string, patch: Record<string, unknown>, keepalive: boolean) => {
+        setSheets((prev) =>
+            prev.map((s) => (s._id === sheetId ? { ...s, values: { ...s.values, ...patch } } : s))
         );
-        if (data.success) {
-            setSheets((prev) => prev.map((s) => (s._id === sheetId ? { ...s, values: data.sheet.values } : s)));
-        }
+        await sendSheet("PUT", `${API}/games/${gameId}/npc-sheets/${sheetId}`, { values: patch }, keepalive);
     };
 
     const handleSaveNpcName = async (sheetId: string, name: string) => {
@@ -447,7 +446,7 @@ function EditView({
     sheets: NpcSheet[];
     template: Template | null;
     systemId: string | null;
-    onSave: (sheetId: string, values: Record<string, unknown>) => Promise<void>;
+    onSave: (sheetId: string, patch: Record<string, unknown>, keepalive: boolean) => Promise<void>;
     onSaveNpcName: (sheetId: string, name: string) => Promise<void>;
     onSaveNpcCategory: (sheetId: string, category: string) => Promise<void>;
 }) {
@@ -523,7 +522,7 @@ function EditView({
                 template={template}
                 instance={instance}
                 isEditable={true}
-                onSave={(values) => onSave(sheet._id, values)}
+                onSave={(patch, { keepalive }) => onSave(sheet._id, patch, keepalive)}
             />
         </div>
     );
